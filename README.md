@@ -75,8 +75,9 @@ Add the local server to your client's MCP settings:
 ```
 
 Or connect to the hosted server, no install needed: `https://mcp.termcard.dev/mcp`.
-Per-app steps, including a Claude plugin and a desktop extension, are in
-[Termcard for AI assistants](docs/mcp.md). Card owners can opt out with `"mcp": false`.
+[termcard.dev/mcp](https://termcard.dev/mcp) has the setup for your app, with one-click installs
+for some apps. [Termcard for AI assistants](docs/mcp.md) covers the same setup, the Claude plugin, the desktop
+extension and every tool. Card owners can opt out with `"mcp": false`.
 
 ## Customizing your card
 

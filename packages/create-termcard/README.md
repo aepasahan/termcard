@@ -45,12 +45,12 @@ npx yourname
 To change anything later, edit `card.config.json` in the created folder and publish again.
 
 Your card is also ready for AI assistants: anyone using the
-[Termcard MCP server](https://github.com/aepasahan/termcard/blob/main/docs/mcp.md) can ask
+[Termcard MCP server](https://termcard.dev/mcp) can ask
 about you by name. Set `"mcp": false` in `card.config.json` to opt out.
 
 ## Prefer to chat?
 
-With the [Termcard plugin or MCP server](https://github.com/aepasahan/termcard/blob/main/docs/mcp.md),
+With the [Termcard plugin or MCP server](https://termcard.dev/mcp),
 just ask your AI assistant: *"Create my terminal business card."* Any MCP-capable assistant
 works, and it uses the same building blocks as this wizard.
 
