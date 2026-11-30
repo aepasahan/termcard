@@ -35,6 +35,11 @@ From the command line:
 | --- | --- |
 | VS Code | `code --add-mcp '{"name":"termcard","command":"npx","args":["-y","termcard","mcp"]}'` |
 | Claude Code | `claude mcp add termcard -- npx -y termcard mcp` |
+| Codex | `codex mcp add termcard -- npx -y termcard mcp` |
+
+VS Code with Copilot also reads the `mcpServers` entry above from `.mcp.json` in the
+workspace root or from `~/.copilot/mcp-config.json`. Zed uses the same `command` and `args`
+under `"context_servers"` in its `settings.json`.
 
 Clients with another format need the same command: `npx -y termcard mcp` (stdio).
 
@@ -45,6 +50,50 @@ can use the hosted server:
 
 - URL: `https://mcp.termcard.dev/mcp` (Streamable HTTP)
 - No sign-in needed.
+
+Most apps take the same entry:
+
+```json
+{ "mcpServers": { "termcard": { "url": "https://mcp.termcard.dev/mcp" } } }
+```
+
+| App | Where | Setup |
+| --- | --- | --- |
+| Cursor | `~/.cursor/mcp.json` or `.cursor/mcp.json` | The entry above. |
+| LM Studio | **Program › Install › Edit mcp.json** | The entry above, or [Add to LM Studio](https://lmstudio.ai/install-mcp?name=termcard&config=eyJ1cmwiOiJodHRwczovL21jcC50ZXJtY2FyZC5kZXYvbWNwIn0%3D). |
+| JetBrains AI Assistant | **Settings › Tools › AI Assistant › Model Context Protocol (MCP) › Add** | The entry above. |
+| VS Code (Copilot) | `.mcp.json` in the workspace root, or `~/.copilot/mcp-config.json` | `{ "mcpServers": { "termcard": { "type": "http", "url": "https://mcp.termcard.dev/mcp" } } }` |
+| Claude Code | Command line | `claude mcp add --transport http termcard https://mcp.termcard.dev/mcp` |
+| Codex | Command line, or `~/.codex/config.toml` | `codex mcp add termcard --url https://mcp.termcard.dev/mcp`, or `[mcp_servers.termcard]` with `url = "https://mcp.termcard.dev/mcp"` |
+| Gemini CLI | Command line, or `~/.gemini/settings.json` | `gemini mcp add --transport http termcard https://mcp.termcard.dev/mcp`, or `"httpUrl"` in place of `"url"` in the entry above |
+| Zed | `settings.json` | `"context_servers": { "termcard": { "url": "https://mcp.termcard.dev/mcp" } }` |
+| Cline | **MCP Servers › Configure › Configure MCP Servers** | `{ "mcpServers": { "termcard": { "type": "streamableHttp", "url": "https://mcp.termcard.dev/mcp" } } }` (without `type`, Cline uses the older SSE transport) |
+| Continue | `.continue/mcpServers/termcard.yaml` | See below. |
+| Goose | `goose configure` › **Add Extension** › **Remote Extension (Streamable HTTP)**, or `~/.config/goose/config.yaml` | See below. |
+
+Continue (`.continue/mcpServers/termcard.yaml`):
+
+```yaml
+name: Termcard
+version: 0.0.1
+schema: v1
+mcpServers:
+  - name: termcard
+    type: streamable-http
+    url: https://mcp.termcard.dev/mcp
+```
+
+Goose (`~/.config/goose/config.yaml`):
+
+```yaml
+extensions:
+  termcard:
+    name: termcard
+    type: streamable_http
+    uri: https://mcp.termcard.dev/mcp
+    enabled: true
+    timeout: 300
+```
 
 Then ask *"Who is aepasahan?"* or *"Create my terminal business card."* The hosted server
 can't write files to your computer, so when you create a card it hands you

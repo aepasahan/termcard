@@ -62,9 +62,8 @@ or draft an email. Nothing is ever published or sent on your behalf.
 { "mcpServers": { "termcard": { "command": "npx", "args": ["-y", "termcard", "mcp"] } } }
 ```
 
-Or use the hosted server at `https://mcp.termcard.dev/mcp`. Setup for Cursor, VS Code,
-Claude, ChatGPT and other clients:
-[Termcard for AI assistants](https://github.com/aepasahan/termcard/blob/main/docs/mcp.md).
+Or use the hosted server at `https://mcp.termcard.dev/mcp`. Setup for Claude, ChatGPT,
+Cursor, VS Code, Codex and other apps: [termcard.dev/mcp](https://termcard.dev/mcp).
 
 ## For card owners
 
