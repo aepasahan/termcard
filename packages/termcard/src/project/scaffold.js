@@ -60,7 +60,7 @@ ${organization
     ? 'An interactive business card. Use the arrow keys to get in touch, save our contact\ndetails, or visit our website and profiles — in your own language.'
     : 'An interactive business card. Use the arrow keys to get in touch, save my contact\ndetails, or visit my website and profiles — in your own language.'}
 
-Using an AI assistant? With [Termcard's MCP server](https://github.com/aepasahan/termcard/blob/main/docs/mcp.md)
+Using an AI assistant? With [Termcard's MCP server](https://termcard.dev/mcp)
 you can simply ask it about \`${pkg}\`.
 
 <sub>Made with [Termcard](https://www.npmjs.com/package/termcard).</sub>
