@@ -4,6 +4,13 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## Unreleased
+
+### termcard
+- MCP setup links point to [termcard.dev/mcp](https://termcard.dev/mcp), which shows the setup
+  for each AI app: the README of new cards, the hosted server's page at `mcp.termcard.dev`
+  and the desktop extension's documentation link.
+
 ## termcard 1.6.2, create-termcard 1.6.2 — 2026-11-27
 
 ### termcard
