@@ -4,12 +4,18 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
-## Unreleased
+## termcard 1.6.3, create-termcard 1.6.3 — 2026-11-30
 
 ### termcard
 - MCP setup links point to [termcard.dev/mcp](https://termcard.dev/mcp), which shows the setup
   for each AI app: the README of new cards, the hosted server's page at `mcp.termcard.dev`
   and the desktop extension's documentation link.
+- The README and the MCP guide cover the hosted server in more apps: Cursor, LM Studio,
+  JetBrains, VS Code (Copilot's `.mcp.json`), Claude Code, Codex, Gemini CLI, Zed, Cline,
+  Continue and Goose.
+
+### create-termcard
+- The README links to [termcard.dev/mcp](https://termcard.dev/mcp) for connecting an AI app.
 
 ## termcard 1.6.2, create-termcard 1.6.2 — 2026-11-27
 
