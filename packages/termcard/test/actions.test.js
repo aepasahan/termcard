@@ -109,11 +109,23 @@ test('organizations group their profiles and show the address in its own view', 
   assert.deepEqual(sys.calls.at(-1), ['open', 'https://x.com/acme']);
 
   const address = (await entries.find((e) => e.id === 'address').run()).view;
-  assert.equal(address.text, 'Main St 1, Berlin');
+  assert.deepEqual(address.text, ['Main St 1, Berlin']);
   await address.items[0].run();
   assert.deepEqual(sys.calls.at(-1), ['open', 'https://www.google.com/maps/search/?api=1&query=Main%20St%201%2C%20Berlin']);
   await address.items[1].run();
   assert.deepEqual(sys.calls.at(-1), ['copy', 'Main St 1, Berlin']);
+
+  // The menu does not repeat what the card shows; the address view also has the hours and location.
+  assert.deepEqual(entries.map((e) => e.id), ['contact', 'save', 'qr', 'address', 'links', 'language', 'exit']);
+  const full = menu(make({ type: 'organization', address: 'Main St 1, Berlin', hours: 'Mon–Fri 9–18' }), sys).find((e) => e.id === 'address');
+  assert.equal(full.label, 'Address and hours');
+  assert.equal(full.hint, 'Berlin · Germany · Mon–Fri 9–18', 'the short location, not the street');
+  assert.deepEqual((await full.run()).view.text, ['Main St 1, Berlin', 'Hours: Mon–Fri 9–18']);
+  // Only a location: maps, but nothing to copy.
+  const where = (await menu(make({ type: 'organization' }), sys).find((e) => e.id === 'address').run()).view;
+  assert.deepEqual(where.text, ['Berlin · Germany']);
+  assert.equal(where.items.length, 1);
+  assert.ok(!menu(make({ type: 'organization', location: undefined }), sys).some((e) => e.id === 'address'));
 
   // People keep one entry per profile unless they ask for the list; one profile is never grouped.
   assert.ok(menu(make({ links: ['https://github.com/a', 'https://x.com/a'] }), sys).some((e) => e.id === 'link:github'));

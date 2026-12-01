@@ -91,21 +91,27 @@ export function buildMenu(config, lang, t, sys = offline) {
         run: async () => ({ view: { kind: 'list', title: t('action.qr'), items: codes.map((qr) => ({ label: label(qr), hint: hint(qr), run: show(qr) })) } }),
       };
     },
+    // Where to find the card's owner: the address (or just the location) and the opening hours.
     address: () => {
-      if (!config.address) return null;
       const address = localize(config.address, lang);
+      const location = localize(config.location, lang);
+      const hours = localize(config.hours, lang);
+      const place = address || location;
+      if (!place && !hours) return null;
+      const title = hours ? (place ? t('action.addressHours') : t('label.hours')) : t('label.address');
       return {
         icon: icon('address'),
-        label: t('action.address'),
-        hint: address,
+        label: hours ? t('action.addressHours') : t('action.address'),
+        // The short location reads better here than a long street address.
+        hint: [location || address, hours].filter(Boolean).join(' · '),
         run: async () => ({
           view: {
             kind: 'list',
-            title: t('label.address'),
-            text: address,
+            title,
+            text: [place, hours && `${t('label.hours')}: ${hours}`].filter(Boolean),
             items: [
-              { label: t('action.maps'), hint: t('hint.maps'), run: browse(mapsUrl(address)) },
-              { label: t('action.copyAddress'), hint: t('hint.copyAddress'), run: copy(address) },
+              ...(place ? [{ label: t('action.maps'), hint: t('hint.maps'), run: browse(mapsUrl(place)) }] : []),
+              ...(address ? [{ label: t('action.copyAddress'), hint: t('hint.copyAddress'), run: copy(address) }] : []),
             ],
           },
         }),

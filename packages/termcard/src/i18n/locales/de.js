@@ -46,6 +46,7 @@ export default {
   'hint.qrChoice': "Wählen Sie einen QR-Code: Kontakt oder Website.",
   'action.links': "Profile und Links",
   'action.address': "Adresse anzeigen",
+  'action.addressHours': "Adresse und Öffnungszeiten",
   'action.maps': "In Karten öffnen",
   'hint.maps': "Öffnet die Adresse in Google Maps im Browser.",
   'action.copyAddress': "Adresse kopieren",

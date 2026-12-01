@@ -169,7 +169,7 @@ test('menu entries can have their own symbols', async () => {
   assert.throws(() => normalizeConfig({ name: 'X', menu: { icons: { save: 'abc' } } }), /single symbol/);
 });
 
-test('an organization card keeps its name whole and shows its hours (the address is in the menu)', () => {
+test('an organization card keeps its name whole and shows only how to reach it (the rest is in the menu)', () => {
   const raw = { type: 'organization', name: 'Acme Labs', address: { en: '1 Main St, Berlin', tr: '1 Main St, Berlin' }, hours: { en: 'Mon–Fri 9–18', tr: 'Pzt–Cum 9–18' } };
   const org = make(raw);
   const plain = toPlain(layoutCard(org, 'en'));
@@ -178,8 +178,9 @@ test('an organization card keeps its name whole and shows its hours (the address
   assert.doesNotMatch(plain, /Address/);
   assert.match(toPlain(layoutCard(make({ ...raw, card: { fields: ['address', 'hours'] } }), 'en')), /Address\s+1 Main St, Berlin/);
   assert.match(toPlain(layoutCard(make({ address: '1 Main St' }), 'en')), /Address\s+1 Main St/, 'people keep it on the card');
-  assert.match(plain, /Hours\s+Mon–Fri 9–18/);
-  assert.match(toPlain(layoutCard(org, 'tr')), /Çalışma saatleri\s+Pzt–Cum 9–18/);
+  assert.doesNotMatch(plain, /Hours|Berlin · Germany|github/);
+  assert.match(plain, /Email\s+/);
+  assert.match(toPlain(layoutCard(make({ ...raw, card: { fields: ['hours'] } }), 'tr')), /Çalışma saatleri\s+Pzt–Cum 9–18/);
   assert.equal(new Set(widths(plain)).size, 1, plain);
   // The author can still ask for the classic look.
   assert.match(toPlain(layoutCard(make({ type: 'organization', name: 'Acme Labs', card: { nameStyle: 'spaced' } }), 'en')), /A C M E {3}L A B S/);

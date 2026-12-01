@@ -74,12 +74,19 @@ A card can introduce a company, studio, team or project instead of a person:
 - The name reads as one unit: it is not split over two lines or letter-spaced (set
   `card.nameStyle` to bring that back).
 - *Save contact* creates a company card in the address book (`ORG`, a work address and phone).
-- The default menu leads with *Get in touch*, *Save contact*, the **QR code** and the
-  organization's sections.
-- The address is not printed on the card: *View address* in the menu shows it in full, with
-  *Open in maps* and *Copy address*. Add `"address"` to `card.fields` to print it anyway.
-- Profile links sit behind one *Profiles and links* entry, so the menu stays short
-  (`"menu": { "links": "inline" }` lists them one by one again).
+- The card shows how to reach the organization: website, email and phone. Everything else is
+  in the menu, so the card stays small and the menu does not repeat it:
+  - *Address and hours* (or *View address*) shows the address, or just the location, and the
+    opening hours, with *Open in maps* and *Copy address*. Its hint shows the short location.
+  - Profile links sit behind one *Profiles and links* entry (`"menu": { "links": "inline" }`
+    lists them one by one again).
+- The default menu is *Get in touch*, *Save contact*, the **QR codes**, the organization's
+  sections, *Address and hours*, *Profiles and links*, the language picker and *Exit*.
+  Copying the email or phone and opening the website are left out: the card already shows
+  them as links. Add them back with `menu.items`.
+- Want something on the card anyway? List it in `card.fields`, e.g. `["website", "email", "hours"]`.
+- The web page from `termcard build` has no menu, so it shows all of an organization's fields
+  unless `card.fields` is set.
 
 See [examples/organization.json](../examples/organization.json).
 
@@ -261,7 +268,7 @@ menu. Set `"menu": false` to always print the card only.
 | `copy-phone`  | Copies the phone number. |
 | `sections`    | One entry per section, each opening its list. |
 | `qr`          | QR codes to scan with a phone: one saves the contact, one opens the website; the visitor picks. A contact too long for a QR code is shortened to name, phone, email and website. Default for organizations. |
-| `address`     | Shows the full address, with *Open in maps* (Google Maps, in the browser) and *Copy address*. Default for organizations. |
+| `address`     | Shows the address (or the location) and the opening hours, with *Open in maps* (Google Maps, in the browser) and *Copy address*. Default for organizations. |
 | `language`    | Language picker (only with 2+ languages). |
 | `exit`        | Closes the card. |
 | `{ "label", "url", "hint"?, "icon"? }` | Custom entry that opens a URL. `label` and `hint` can be localized. |

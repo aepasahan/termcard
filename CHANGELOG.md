@@ -4,6 +4,18 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.7.0, create-termcard 1.7.0 — 2026-12-01
+
+### termcard
+- **Organization cards no longer repeat themselves.** The card shows how to reach the
+  organization (website, email, phone); the location, hours and profile links moved to the
+  menu, so the card stays small. The menu leaves out what the card already shows (*Visit
+  website*, *Copy email*, *Copy phone*). Configs keep working: `card.fields` and `menu.items`
+  bring any of them back. People's cards do not change.
+- *Address and hours* in the menu shows the address (or just the location) and the opening
+  hours, and its hint uses the short location instead of a long street address.
+- The web page from `termcard build` shows all of an organization's fields, since it has no menu.
+
 ## termcard 1.6.3, create-termcard 1.6.3 — 2026-11-30
 
 ### termcard

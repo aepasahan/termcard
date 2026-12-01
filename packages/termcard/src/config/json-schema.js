@@ -45,7 +45,7 @@ export function buildJsonSchema() {
       email: { type: 'string', format: 'email', maxLength: 254, pattern: "^[A-Za-z0-9.!$'*+=^_`{|}~-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$", description: 'Enables "Get in touch" and "Copy email".' },
       phone: { type: 'string', pattern: pattern(PHONE), description: 'Digits, spaces and + ( ) - . only.' },
       website: webUrl('Your website.'),
-      address: localized(ADDRESS_LIMIT, 'Street address, shown on the card and saved in the vCard.'),
+      address: localized(ADDRESS_LIMIT, 'Street address, saved in the vCard. People show it on the card; organizations in the menu.'),
       hours: localized(HOURS_LIMIT, 'Opening or office hours, e.g. "Mon–Fri 09:00–18:00".'),
       location: localized(TEXT_LIMIT, 'Shown at the bottom of the card, e.g. "Berlin · Germany".'),
       logo: {

@@ -46,6 +46,7 @@ export default {
   'hint.qrChoice': "Bir QR kodu seçin: kişi kartı ya da web sitesi.",
   'action.links': "Profiller ve bağlantılar",
   'action.address': "Adresi görüntüle",
+  'action.addressHours': "Adres ve çalışma saatleri",
   'action.maps': "Haritada aç",
   'hint.maps': "Adresi tarayıcınızda Google Haritalar'da açar.",
   'action.copyAddress': "Adresi kopyala",

@@ -46,6 +46,7 @@ export default {
   'hint.qrChoice': "QRコードを選んでください：連絡先またはウェブサイト。",
   'action.links': "プロフィールとリンク",
   'action.address': "住所を表示",
+  'action.addressHours': "住所と営業時間",
   'action.maps': "地図で開く",
   'hint.maps': "ブラウザのGoogleマップで住所を開きます。",
   'action.copyAddress': "住所をコピー",
