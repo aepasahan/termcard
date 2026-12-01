@@ -46,6 +46,7 @@ export default {
   'hint.qrChoice': "Pilih kode QR: kontak atau situs web.",
   'action.links': "Profil dan tautan",
   'action.address': "Lihat alamat",
+  'action.addressHours': "Alamat dan jam buka",
   'action.maps': "Buka di peta",
   'hint.maps': "Membuka alamat di Google Maps pada browser.",
   'action.copyAddress': "Salin alamat",

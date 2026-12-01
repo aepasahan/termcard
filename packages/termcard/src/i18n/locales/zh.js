@@ -46,6 +46,7 @@ export default {
   'hint.qrChoice': "选择一个二维码：联系人或网站。",
   'action.links': "个人主页和链接",
   'action.address': "查看地址",
+  'action.addressHours': "地址和营业时间",
   'action.maps': "在地图中打开",
   'hint.maps': "在浏览器中用 Google 地图打开该地址。",
   'action.copyAddress': "复制地址",

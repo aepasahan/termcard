@@ -46,6 +46,7 @@ export default {
   'hint.qrChoice': "Выберите QR-код: контакт или сайт.",
   'action.links': "Профили и ссылки",
   'action.address': "Показать адрес",
+  'action.addressHours': "Адрес и часы работы",
   'action.maps': "Открыть на карте",
   'hint.maps': "Открывает адрес в Google Картах в браузере.",
   'action.copyAddress': "Скопировать адрес",

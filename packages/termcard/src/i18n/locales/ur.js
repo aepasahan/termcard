@@ -46,6 +46,7 @@ export default {
   'hint.qrChoice': "ایک QR کوڈ منتخب کریں: رابطہ یا ویب سائٹ۔",
   'action.links': "پروفائلز اور لنکس",
   'action.address': "پتہ دیکھیں",
+  'action.addressHours': "پتہ اور اوقاتِ کار",
   'action.maps': "نقشے میں کھولیں",
   'hint.maps': "پتے کو براؤزر میں Google Maps پر کھولتا ہے۔",
   'action.copyAddress': "پتہ کاپی کریں",

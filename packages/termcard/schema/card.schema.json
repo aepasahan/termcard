@@ -116,7 +116,7 @@
       "description": "Your website."
     },
     "address": {
-      "description": "Street address, shown on the card and saved in the vCard. Plain text, or one text per language: { \"en\": \"…\", \"tr\": \"…\" }.",
+      "description": "Street address, saved in the vCard. People show it on the card; organizations in the menu. Plain text, or one text per language: { \"en\": \"…\", \"tr\": \"…\" }.",
       "anyOf": [
         {
           "type": "string",

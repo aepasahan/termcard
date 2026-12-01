@@ -33,7 +33,7 @@ const OPTIONS = {
     website: 'https://… URL.',
     sections: 'Lists the menu opens, e.g. Products, Projects, Talks, Open roles: [{ "title", "items": [{ "label", "description"?, "url"? }] }]. Up to 6 sections of 12 entries. Localizable.',
     logo: 'Optional small text art at the top of the card: up to 8 lines, 40 columns. Array of lines.',
-    address: 'Street address, mostly for organizations (max 120 characters). Localizable. Goes into the vCard; organizations show it from the menu ("View address", with a maps link).',
+    address: 'Street address, mostly for organizations (max 120 characters). Localizable. Goes into the vCard; organizations show it, with their hours and location, from the menu ("Address and hours", with a maps link); their card shows only website, email and phone.',
     hours: 'Opening or office hours, e.g. "Mon–Fri 09:00–18:00" (max 60 characters). Localizable.',
     location: 'e.g. "Berlin · Germany". Localizable.',
     links: 'Array of profile URLs (LinkedIn, GitHub, X, Behance, …) or { "url", "label"?, "icon"? }.',

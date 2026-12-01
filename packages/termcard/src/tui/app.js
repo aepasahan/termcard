@@ -57,9 +57,9 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
       };
     }
     if (spec.kind === 'list') {
-      // A list may open with a paragraph (an address), wrapped to the terminal.
+      // A list may open with a paragraph or a few (an address, opening hours), wrapped to the terminal.
       const width = Math.min(60, (stdout.columns || 80) - 6);
-      const lines = spec.text ? wrap(spec.text, width).map((line) => paint('strong', line)) : [];
+      const lines = spec.text ? [spec.text].flat().flatMap((p) => wrap(p, width)).map((line) => paint('strong', line)) : [];
       return { kind: 'list', title: spec.title, lines, entries: [...spec.items, backEntry()], index: 0 };
     }
     if (spec.kind === 'qr') return { kind: 'qr', fullscreen: true, title: spec.title, lines: qrLines({ modules: spec.modules }, { depth }), entries: [backEntry()], index: 0, hint: spec.hint };

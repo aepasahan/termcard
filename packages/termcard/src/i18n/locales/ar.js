@@ -46,6 +46,7 @@ export default {
   'hint.qrChoice': "اختر رمز QR: جهة الاتصال أو الموقع.",
   'action.links': "الملفات الشخصية والروابط",
   'action.address': "عرض العنوان",
+  'action.addressHours': "العنوان وساعات العمل",
   'action.maps': "فتح في الخرائط",
   'hint.maps': "يفتح العنوان في خرائط Google في المتصفح.",
   'action.copyAddress': "نسخ العنوان",

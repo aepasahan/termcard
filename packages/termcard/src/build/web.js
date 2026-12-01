@@ -25,6 +25,9 @@ function sectionsHtml(config, lang) {
 }
 
 export function renderWebPage(config, { command }) {
+  // A web page has no menu: an organization's page shows everything its menu would, unless the
+  // owner chose the card's fields.
+  if (config.type === 'organization' && !config.card.customFields) config = { ...config, card: { ...config.card, fields: config.card.available } };
   const { theme } = config;
   const langs = config.language.available;
   const fallback = langs.includes('en') ? 'en' : langs[0];

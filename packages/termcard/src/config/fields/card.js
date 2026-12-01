@@ -5,13 +5,14 @@ import { templates, CARD_OPTIONS } from '../templates.js';
 
 // An organization's name reads as one unit: "Acme Labs", not "A C M E" over "L A B S".
 const ORGANIZATION_DEFAULTS = { nameStyle: 'plain', splitName: false };
+const ORGANIZATION_FIELDS = ['website', 'email', 'phone'];
 
 export function normalizeCard(c, raw, template, fieldIds, type = 'person') {
   const base = { ...templates[template], ...(type === 'organization' && ORGANIZATION_DEFAULTS) };
   // "card": false shows only the menu (with a one-line header).
-  if (raw === false) return { ...base, enabled: false, fields: fieldIds };
+  if (raw === false) return { ...base, enabled: false, fields: fieldIds, available: fieldIds, customFields: false };
   const value = raw === undefined || raw === true ? {} : raw;
-  if (!isObject(value)) return c.fail('card', 'must be false or an object'), { ...base, enabled: true, fields: fieldIds };
+  if (!isObject(value)) return c.fail('card', 'must be false or an object'), { ...base, enabled: true, fields: fieldIds, available: fieldIds, customFields: false };
   c.unknownKeys('card', value, [...Object.keys(templates.classic), 'fields', 'letterSpacing']);
 
   const card = { ...base, enabled: true };
@@ -24,8 +25,12 @@ export function normalizeCard(c, raw, template, fieldIds, type = 'person') {
     else c.fail('card.width', 'must be "auto" or an integer between 20 and 120');
   }
 
-  // An organization's address can be long: by default it lives in the menu ("address"), not on the card.
-  card.fields = type === 'organization' ? fieldIds.filter((f) => f !== 'address') : fieldIds;
+  // An organization's card says how to reach it; its profiles, address, hours and location are in the
+  // menu ("links", "address"), so the card stays small and the menu does not repeat it.
+  card.fields = type === 'organization' ? fieldIds.filter((f) => ORGANIZATION_FIELDS.includes(f)) : fieldIds;
+  // Everything there is to show: the web page, which has no menu, uses this for organizations.
+  card.available = fieldIds;
+  card.customFields = value.fields !== undefined;
   if (value.fields !== undefined) {
     if (!Array.isArray(value.fields)) c.fail('card.fields', 'must be an array');
     else {

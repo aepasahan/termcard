@@ -46,6 +46,7 @@ export default {
   'hint.qrChoice': "একটি QR কোড বেছে নিন: যোগাযোগ বা ওয়েবসাইট।",
   'action.links': "প্রোফাইল ও লিংক",
   'action.address': "ঠিকানা দেখুন",
+  'action.addressHours': "ঠিকানা ও সময়সূচি",
   'action.maps': "ম্যাপে খুলুন",
   'hint.maps': "ঠিকানাটি ব্রাউজারে Google Maps-এ খোলে।",
   'action.copyAddress': "ঠিকানা কপি করুন",
