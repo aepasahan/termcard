@@ -1,6 +1,11 @@
 <div align="center">
 
-# Termcard
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aepasahan/termcard/main/docs/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/aepasahan/termcard/main/docs/logo-light.png" alt="Termcard" width="318" height="80">
+  </picture>
+</h1>
 
 **Your business card, in the terminal.**
 
