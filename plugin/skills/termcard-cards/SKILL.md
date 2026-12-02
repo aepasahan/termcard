@@ -30,8 +30,7 @@ When the user names a card (for example "aepasahan" or "npx aepasahan"):
 3. Draft the config and call `preview_card`. Show the preview, fix any listed problems, and offer
    a template (`classic`, `compact`, `minimal`), a seasonal theme and icons.
 4. Suggest a short package name and call `check_name` until one is free.
-5. Confirm the details and the name with the user. If `create_card_project` is available (local
-   server), confirm the folder too and call it; otherwise call `export_card_config` and give the
+5. Confirm the details and the name with the user, then call `export_card_config` and give the
    user the file and the commands it returns.
 6. Explain how to publish with `npm publish --access public` (after `npm login`). Never publish
    for the user.
@@ -41,7 +40,7 @@ To delete a published card, the owner runs `npx termcard remove` in the card's f
 
 ## When the Termcard tools are not available
 
-Some surfaces don't run local tools. Then write `card.config.json` together with the user,
+If the Termcard tools can't be reached, write `card.config.json` together with the user,
 following the fields in the [configuration guide](https://github.com/aepasahan/termcard/blob/main/docs/configuration.md),
 and give them these commands to run in an empty folder that contains the file:
 
