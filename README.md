@@ -21,7 +21,7 @@ Created by [Ahmet Erkan Paşahan](https://aepasahan.dev)
 
 <a href="https://www.producthunt.com/products/termcard?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-termcard"><img alt="Termcard - Your business card as a command, readable by AI agents | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1332396&amp;theme=dark&amp;t=1796151716867"></a>
 
-<img src="docs/demo.gif" width="560" alt="Animated demo: npx termcard demo opens a sample business card for John Doe, moves through the menu and switches the card to Turkish">
+<img src="docs/demo.gif" width="720" alt="Animated demo: npx aepasahan opens a business card in the terminal, the menu shows a small QR code, and a phone scans it and saves the contact">
 
 </div>
 
