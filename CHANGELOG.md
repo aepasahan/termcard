@@ -4,6 +4,17 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.7.1, create-termcard 1.7.1 — 2026-12-02
+
+### termcard
+- New logo: a tilted business card with a prompt and two text lines. It is the icon of the
+  Claude Desktop extension, the MCP server (`serverInfo.icons`, and the favicon of
+  mcp.termcard.dev) and the README header.
+- The GitHub README shows the Product Hunt badge.
+
+### create-termcard
+- Uses termcard 1.7.1.
+
 ## termcard 1.7.0, create-termcard 1.7.0 — 2026-12-01
 
 ### termcard
