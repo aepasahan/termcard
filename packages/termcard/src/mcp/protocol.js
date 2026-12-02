@@ -39,8 +39,9 @@ export function createServer({ name, title, version, icons, websiteUrl, instruct
     'tools/list': () => ({
       tools: tools.map(({ name: n, title, description, inputSchema, annotations }) => ({
         name: n, title, description, inputSchema,
-        // Read-only unless a tool says otherwise; every tool also carries its title as an annotation.
-        annotations: { title, readOnlyHint: true, openWorldHint: false, ...annotations },
+        // Read-only, closed-world and non-destructive unless a tool says otherwise. All three hints are
+        // always spelled out (app directories such as OpenAI's require them); the title rides along.
+        annotations: { title, readOnlyHint: true, openWorldHint: false, destructiveHint: false, ...annotations },
       })),
     }),
     'tools/call': async ({ name: toolName, arguments: args = {} } = {}) => {

@@ -1,6 +1,6 @@
 {
   "name": "termcard",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "description": "Interactive business cards for the terminal — npx yourname",
   "mcpName": "io.github.aepasahan/termcard",
   "type": "module",

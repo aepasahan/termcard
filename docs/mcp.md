@@ -113,6 +113,17 @@ Claude has a few extra options:
   [latest release](https://github.com/aepasahan/termcard/releases) and open it. No Node.js
   installation is needed.
 
+### Plugins for other apps
+
+The same hosted server and card-creation skill also come packaged for:
+
+- **Gemini CLI:** `gemini extensions install https://github.com/aepasahan/termcard`
+  ([gemini-extension.json](../gemini-extension.json)).
+- **Cursor:** the plugin in [plugin/](../plugin/) (`.cursor-plugin/plugin.json`).
+- **ChatGPT and Codex:** the OpenAI plugin in
+  [integrations/openai/termcard](../integrations/openai/termcard/). In Codex, this repository's
+  [marketplace](../.agents/plugins/marketplace.json) lists it.
+
 Termcard is listed in the official [MCP Registry](https://registry.modelcontextprotocol.io)
 as `io.github.aepasahan/termcard`.
 
