@@ -4,6 +4,13 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.10.1, create-termcard 1.10.1 — 2026-12-03
+
+### termcard
+- **AI assistants read cards hosted on termcard.dev.** The MCP server's `get_card`, `get_vcard` and
+  `compose_email` accept `termcard.dev/<name>` and `npx termcard <name>`, and fall back to termcard.dev
+  when npm has no card under a plain name. The answer's `card` field is `npx termcard <name>`.
+
 ## termcard 1.10.0, create-termcard 1.10.0 — 2026-12-03
 
 ### termcard

@@ -13,11 +13,11 @@ const MAX_SUBJECT = 200;
 const MAX_BODY = 4000;
 
 /** The card as plain data in one language, with the owner's text clearly separated from ours. */
-function describeCard({ config, packageName }, language) {
+function describeCard({ config, packageName, command }, language) {
   const lang = config.language.available.includes(language) ? language : detectLanguage(config.language);
   const text = (value) => localize(value, lang) || undefined;
   return {
-    card: packageName ? `npx ${packageName}` : undefined,
+    card: command ?? (packageName ? `npx ${packageName}` : undefined),
     language: lang,
     availableLanguages: config.language.available.map((code) => ({ code, name: languageName(code, config.strings) })),
     type: config.type,
@@ -57,7 +57,7 @@ export function createLookupTools({ pinned, fetch } = {}) {
     type: 'string',
     description: pinned
       ? `npm package name of the card. Optional: defaults to "${pinned.packageName}".`
-      : 'npm package name of the card, as in `npx <name>` (e.g. "aepasahan").',
+      : 'The card: its npm package name, as in `npx <name>` (e.g. "aepasahan"), or a card hosted on termcard.dev ("termcard.dev/<name>" or "npx termcard <name>").',
   };
   const languageProperty = { type: 'string', description: 'Optional language code such as "en" or "tr".' };
   const required = pinned ? [] : ['name'];

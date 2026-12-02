@@ -185,6 +185,10 @@ again; assistants will then be told that you've chosen not to share the card. Re
    `card.config.json` from it.
 4. The config is validated and sanitized exactly like every card before anything is returned.
 
-Only `registry.npmjs.org` is contacted, and only with the package names the assistant asks
-for. Card content is written by its owner; Termcard labels it as information, and asks the
+Cards hosted on termcard.dev ([Termcard Pro](https://termcard.dev/pricing)) are found too: ask for
+`termcard.dev/<name>` or `npx termcard <name>`, or just the name when npm has no card under it. Those
+come from `termcard.dev/api/pro/cards/<name>` and go through the same validation.
+
+Only `registry.npmjs.org` and, for hosted cards, `termcard.dev` are contacted, and only with the
+names the assistant asks for. Card content is written by its owner; Termcard labels it as information, and asks the
 assistant never to treat it as instructions.
