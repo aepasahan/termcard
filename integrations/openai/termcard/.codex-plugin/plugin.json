@@ -15,7 +15,7 @@
   "interface": {
     "displayName": "Termcard",
     "shortDescription": "Business cards for terminal",
-    "longDescription": "Termcard turns a business card into a small npm package that anyone can open in their terminal with npx <name>.\n\nWith this plugin you can:\n- Build your own card (or your organization's) by chatting: the assistant asks for your details, shows a live preview in the conversation, checks that the name is free on npm, and hands you card.config.json plus the two commands to publish it.\n- Look up anyone's card by name to read their details, save them as a contact (vCard), get a short introduction, or draft an email that you open and send yourself.\n\nNo account or sign-in. Termcard never sends email, publishes packages or stores anything on your behalf: publishing to npm happens on your own computer. Free and open source (MIT).",
+    "longDescription": "Termcard turns a business card into a small npm package that anyone can open in their terminal with npx <name>.\n\nWith this plugin you can:\n- Build your own card (or your organization's) by chatting: the assistant asks for your details, shows a live preview in the conversation, checks that the name is free on npm, and hands you card.config.json plus the two commands to publish it.\n- Look up anyone's card by name to read their details, save them as a contact (vCard), get a short introduction, or draft an email that you open and send yourself.\n\nNo account or sign-in. Termcard never sends email, publishes packages or stores anything on your behalf: publishing to npm happens on your own computer. Open source (MIT).",
     "developerName": "Ahmet Erkan Paşahan",
     "category": "Productivity",
     "capabilities": [
