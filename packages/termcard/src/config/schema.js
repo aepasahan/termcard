@@ -25,7 +25,7 @@ export { LOGO_LINES, LOGO_WIDTH } from './fields/logo.js';
 export { SECTION_LIMITS } from './fields/sections.js';
 
 export const TOP_LEVEL_KEYS = [
-  '$schema', 'type', 'name', 'title', 'tagline', 'description', 'organization', 'email', 'phone', 'website',
+  '$schema', 'type', 'name', 'title', 'tagline', 'description', 'status', 'organization', 'email', 'phone', 'website',
   'address', 'hours', 'location', 'links', 'logo', 'sections', 'language', 'strings', 'template', 'theme', 'icons', 'card', 'menu', 'mcp', 'credit',
 ];
 export const ICON_SETS = ['none', 'symbols', 'emoji', 'nerd'];
@@ -33,6 +33,8 @@ export const ICON_SETS = ['none', 'symbols', 'emoji', 'nerd'];
 export const CARD_TYPES = ['person', 'organization'];
 export const ADDRESS_LIMIT = 120;
 export const HOURS_LIMIT = 60;
+/** A short line about what the card's owner is open to right now, e.g. "Open to new projects". */
+export const STATUS_LIMIT = 60;
 
 export function normalizeConfig(raw) {
   if (!isObject(raw)) throw new ConfigError(['config must be a JSON object']);
@@ -45,6 +47,7 @@ export function normalizeConfig(raw) {
     title: c.localized('title', raw.title),
     tagline: c.localized('tagline', raw.tagline),
     description: c.localized('description', raw.description, { max: DESCRIPTION_LIMIT }),
+    status: c.localized('status', raw.status, { max: STATUS_LIMIT }),
     organization: c.text('organization', raw.organization),
     email: c.text('email', raw.email, { max: 254 }),
     phone: c.text('phone', raw.phone, { max: 30 }),

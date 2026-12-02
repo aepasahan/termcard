@@ -25,6 +25,7 @@ function describeCard({ config, packageName }, language) {
     title: text(config.title),
     tagline: text(config.tagline),
     description: text(config.description),
+    status: text(config.status),
     organization: config.organization,
     address: text(config.address),
     hours: text(config.hours),

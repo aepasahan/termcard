@@ -40,7 +40,8 @@ The schema is generated from Termcard's own validation rules and also ships in t
 | `title`        | localized string   | Role, shown under the name. |
 | `tagline`      | localized string   | Company, handle or slogan, shown in the accent color. |
 | `description`  | localized string   | A few sentences about you, up to 280 characters. Wrapped to the card width. |
-| `organization` | string             | Used in the vCard only. |
+| `status`       | localized string   | What you're open to right now, up to 60 characters: *Open to new projects*, *Hiring designers*, *Back in January*. Shown under your name with a dot in the accent color. |
+| `organization` | string             | The company you work for. Shown after your title, as on a printed card (*Designer · Acme*), and saved in the vCard. |
 | `email`        | string             | Enables the *Get in touch* and *Copy email* actions. Characters that would change a `mailto:` link (`? & # % /`) are not allowed. |
 | `phone`        | string             | Digits, spaces and `+ ( ) - .` only. |
 | `website`      | URL                | `https://` or `http://`. |
@@ -250,10 +251,12 @@ Otherwise, every option below overrides the template's value.
 ## Menu
 
 ```json
-"menu": { "items": ["contact", "save", "website", "links", "copy-email", "language", "exit"] }
+"menu": { "items": ["contact", "save", "qr", "links", "sections", "language", "exit"] }
 ```
 
-That list is the default. Items without the data they need (for example `contact`
+That list is a person's default: the card already shows the website and email as links, so the
+menu offers what the card can't (write, save the contact, scan it as a QR code, open the profiles).
+Bring back *Visit website* or *Copy email* by listing `website` or `copy-email`. Items without the data they need (for example `contact`
 without an `email`) are skipped; if nothing is left, the card is printed without a
 menu. Set `"menu": false` to always print the card only.
 
@@ -262,12 +265,12 @@ menu. Set `"menu": false` to always print the card only.
 | `contact`     | Opens a new email draft. |
 | `save`        | Opens the contact card (vCard) in the address book. |
 | `website`     | Opens the website. |
-| `links`       | One entry per link. |
+| `links`       | The profile links: one entry each, or one *Profiles and links* entry (see `links` below). |
 | `link:<id>`   | A single link, e.g. `link:github`. |
 | `copy-email`  | Copies the email address. |
 | `copy-phone`  | Copies the phone number. |
 | `sections`    | One entry per section, each opening its list. |
-| `qr`          | QR codes to scan with a phone: one saves the contact, one opens the website; the visitor picks. A contact too long for a QR code is shortened to name, phone, email and website. Default for organizations. |
+| `qr`          | QR codes to scan with a phone: one saves the contact, one opens the website; the visitor picks. A contact too long for a QR code is shortened to name, phone, email and website. In the default menu. |
 | `address`     | Shows the address (or the location) and the opening hours, with *Open in maps* (Google Maps, in the browser) and *Copy address*. Default for organizations. |
 | `language`    | Language picker (only with 2+ languages). |
 | `exit`        | Closes the card. |
@@ -281,8 +284,9 @@ Pick your own symbol for any built-in entry with `icons` (it overrides the icon 
 
 Links take theirs from the link itself: `{ "url": "https://example.com", "icon": "★" }`.
 
-`links` decides how profile links appear: `"inline"` gives each its own entry (the default for
-people), `"list"` puts them behind one *Profiles and links* entry (the default for
+`links` decides how profile links appear: `"auto"` (the default for people) gives one or two
+profiles their own entries and puts three or more behind one *Profiles and links* entry;
+`"inline"` always gives each its own entry; `"list"` always uses the one entry (the default for
 organizations). A single link always gets its own entry.
 
 ```json

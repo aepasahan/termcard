@@ -165,7 +165,8 @@ export function buildMenu(config, lang, t, sys = offline) {
     }
     if (item === 'links') {
       // Several profiles can sit behind one entry, so the menu stays short.
-      if (config.menu.links !== 'list' || config.links.length < 2) return config.links.map(linkEntry);
+      const inline = config.menu.links === 'inline' || config.links.length < (config.menu.links === 'auto' ? 3 : 2);
+      if (inline) return config.links.map(linkEntry);
       return [{
         id: 'links',
         icon: config.menu.icons?.links ?? icon('link'),
