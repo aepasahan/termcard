@@ -90,11 +90,32 @@
         }
       ]
     },
+    "status": {
+      "description": "What you are open to right now, shown under your name with a dot in the accent color, e.g. \"Open to new projects\" or \"Hiring designers\". Plain text, or one text per language: { \"en\": \"…\", \"tr\": \"…\" }.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z]{2,3}(-[a-z0-9]{2,8})?$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        }
+      ]
+    },
     "organization": {
       "type": "string",
       "minLength": 1,
       "maxLength": 120,
-      "description": "Company name, used in the vCard."
+      "description": "Company you work for: shown after your title (\"Designer · Acme\") and saved in the vCard."
     },
     "email": {
       "type": "string",
@@ -720,10 +741,11 @@
             },
             "links": {
               "enum": [
+                "auto",
                 "inline",
                 "list"
               ],
-              "description": "inline: one menu entry per profile. list: one entry that opens them all (the default for organizations)."
+              "description": "auto (the default for people): one entry per profile for one or two, one entry that opens them all from three. inline: always one entry per profile. list: always one entry (the default for organizations)."
             },
             "items": {
               "type": "array",

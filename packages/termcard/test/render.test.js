@@ -263,3 +263,15 @@ test('a long address wraps under its value and keeps the frame aligned', () => {
   assert.notEqual(next[valueColumn], ' ', plain);
   assert.equal(new Set(widths(plain)).size, 1, plain);
 });
+
+test('a card shows "Title · Organization" and the status line', () => {
+  const plain = toPlain(layoutCard(make({ organization: 'Studio', status: { en: 'Open to new projects', tr: 'Yeni projelere açık' } }), 'en'));
+  assert.match(plain, /Designer · Studio/);
+  assert.match(plain, /● Open to new projects/);
+  assert.match(toPlain(layoutCard(make({ status: { en: 'Open', tr: 'Açık' } }), 'tr')), /● Açık/);
+  assert.match(toPlain(layoutCard(make({ title: undefined, organization: 'Studio' }), 'en')), /\n\s*│?\s*Studio/);
+  // An organization is its own organization.
+  assert.doesNotMatch(toPlain(layoutCard(make({ type: 'organization', name: 'Acme', organization: 'Acme' }), 'en')), /· Acme/);
+  assert.equal(new Set(widths(plain)).size, 1, plain);
+  assert.throws(() => normalizeConfig({ name: 'X', status: 'a'.repeat(61) }), /status: must be at most 60/);
+});

@@ -4,6 +4,25 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.8.0, create-termcard 1.8.0 — 2026-12-02
+
+### termcard
+- **Status line:** `"status": "Open to new projects"` shows what you're open to right now under
+  your name, with a dot in the accent color (up to 60 characters, localizable). Organizations can
+  use it too ("Hiring designers"). AI assistants get it from `get_card`.
+- **Title · Organization:** your `organization` now appears after your title, as on a printed
+  card ("Product designer · Acme Studio"). It was only in the vCard before.
+- **QR codes for everyone:** *Show QR code* is in a person's default menu, so visitors can scan
+  your card to save the contact. `npx termcard demo` shows it too.
+- **A shorter menu for people:** the default menu no longer repeats what the card shows (*Visit
+  website* and *Copy email*), and three or more profiles move behind one *Profiles and links*
+  entry (`"menu": { "links": "auto" }`, the new default; `"inline"` keeps one entry each).
+  Configs keep working: list `website` or `copy-email` in `menu.items` to bring them back.
+- The demo card has an organization and a status.
+
+### create-termcard
+- Uses termcard 1.8.0.
+
 ## termcard 1.7.1, create-termcard 1.7.1 — 2026-12-02
 
 ### termcard

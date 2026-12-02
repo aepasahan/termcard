@@ -5,7 +5,7 @@
  * termcard/schema/card.schema.json. `npm run schema` rewrites the file; a test keeps it in sync.
  */
 
-import { LANG_CODE, PHONE, NAME_LIMIT, TEXT_LIMIT, DESCRIPTION_LIMIT, ICON_SETS, CARD_TYPES, ADDRESS_LIMIT, HOURS_LIMIT, LOGO_LINES, LOGO_WIDTH, SECTION_LIMITS } from './schema.js';
+import { LANG_CODE, PHONE, NAME_LIMIT, TEXT_LIMIT, DESCRIPTION_LIMIT, ICON_SETS, CARD_TYPES, ADDRESS_LIMIT, HOURS_LIMIT, STATUS_LIMIT, LOGO_LINES, LOGO_WIDTH, SECTION_LIMITS } from './schema.js';
 import { themes, THEME_ROLES } from './themes.js';
 import { templates, CARD_OPTIONS, MENU_ACTIONS, LINK_DISPLAY } from './templates.js';
 import { BUILT_IN_LANGUAGES } from '../i18n/index.js';
@@ -41,7 +41,8 @@ export function buildJsonSchema() {
       title: localized(TEXT_LIMIT, 'Role, shown under the name.'),
       tagline: localized(TEXT_LIMIT, 'Company, @handle or slogan, shown in the accent color.'),
       description: localized(DESCRIPTION_LIMIT, 'A few sentences about you, wrapped to the card width.'),
-      organization: text(TEXT_LIMIT, 'Company name, used in the vCard.'),
+      status: localized(STATUS_LIMIT, 'What you are open to right now, shown under your name with a dot in the accent color, e.g. "Open to new projects" or "Hiring designers".'),
+      organization: text(TEXT_LIMIT, 'Company you work for: shown after your title ("Designer · Acme") and saved in the vCard.'),
       email: { type: 'string', format: 'email', maxLength: 254, pattern: "^[A-Za-z0-9.!$'*+=^_`{|}~-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$", description: 'Enables "Get in touch" and "Copy email".' },
       phone: { type: 'string', pattern: pattern(PHONE), description: 'Digits, spaces and + ( ) - . only.' },
       website: webUrl('Your website.'),
@@ -175,7 +176,7 @@ export function buildJsonSchema() {
               },
               links: {
                 enum: LINK_DISPLAY,
-                description: 'inline: one menu entry per profile. list: one entry that opens them all (the default for organizations).',
+                description: 'auto (the default for people): one entry per profile for one or two, one entry that opens them all from three. inline: always one entry per profile. list: always one entry (the default for organizations).',
               },
               items: {
                 type: 'array',

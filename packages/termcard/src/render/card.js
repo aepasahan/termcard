@@ -29,6 +29,12 @@ function nameLines(name, { nameStyle, splitName, letterSpacing }, lang) {
   });
 }
 
+/** "Title · Organization", as on a printed business card (an organization's card is its own organization). */
+export function roleLine(config, lang) {
+  const company = config.type === 'organization' ? '' : config.organization;
+  return [localize(config.title, lang), company].filter(Boolean).join(' · ');
+}
+
 /** The contact rows the card shows, in the configured order. */
 export function contactRows(config, t, iconSet = config.icons, lang = config.language.available[0]) {
   const rows = {
@@ -55,7 +61,9 @@ export function layoutHeader(config, lang) {
   const first = [seg(config.name, 'name')];
   if (config.tagline) first.push(seg('  ·  ', 'faint'), seg(text(config.tagline), 'accent'));
   const lines = [first];
-  if (config.title) lines.push([seg(text(config.title), 'muted')]);
+  const role = roleLine(config, lang);
+  if (role) lines.push([seg(role, 'muted')]);
+  if (config.status) lines.push([seg('● ', 'accent'), seg(text(config.status), 'text')]);
   if (config.description) for (const line of wrap(text(config.description), 60)) lines.push([seg(line, 'muted')]);
   return lines.map((line) => [frame(INDENT), ...line]);
 }
@@ -75,7 +83,10 @@ export function layoutCard(config, lang, { iconSet = config.icons } = {}) {
   // capitalize it with those rules everywhere (Elif → ELİF, not ELIF).
   const nameLocale = ['tr', 'az'].find((l) => config.language.available.includes(l)) ?? lang;
   const head = nameLines(config.name, card, nameLocale).map((n) => [seg(n, 'name')]);
-  if (config.title) head.push([seg(text(config.title), 'muted')]);
+  const role = roleLine(config, lang);
+  if (role) head.push([seg(role, 'muted')]);
+  // What the owner is open to right now: a dot in the accent color, then the text.
+  if (config.status) head.push([seg('● ', 'accent'), seg(text(config.status), 'text')]);
 
   const brand = [];
   if (config.tagline) brand.push([seg(text(config.tagline), 'accent')]);

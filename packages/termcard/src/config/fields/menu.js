@@ -40,7 +40,7 @@ export function normalizeMenu(c, raw, linkIds, type = 'person') {
   const organization = type === 'organization';
   const DEFAULT = organization ? ORGANIZATION_MENU : DEFAULT_MENU;
   // Organizations keep their profiles behind one entry; people's cards look as they always have.
-  const defaults = { enabled: true, items: DEFAULT, icons: {}, links: organization ? 'list' : 'inline' };
+  const defaults = { enabled: true, items: DEFAULT, icons: {}, links: organization ? 'list' : 'auto' };
   if (raw === false) return { ...defaults, enabled: false, items: [] };
   const value = raw === undefined || raw === true ? {} : raw;
   if (!isObject(value)) return c.fail('menu', 'must be false or { items, icons, links }'), defaults;

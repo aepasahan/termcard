@@ -52,7 +52,11 @@ export const CARD_OPTIONS = {
 };
 
 /** Default menu: every action that has the data it needs is shown, in this order. */
-export const DEFAULT_MENU = ['contact', 'save', 'website', 'links', 'sections', 'copy-email', 'language', 'exit'];
+/**
+ * A person's menu does what the card cannot: the card already shows the website and email as links,
+ * so the menu offers to write, save the contact, scan it as a QR code and open the profiles.
+ */
+export const DEFAULT_MENU = ['contact', 'save', 'qr', 'links', 'sections', 'language', 'exit'];
 /**
  * Organizations lead with how to reach them and what they offer. The menu does what the card
  * cannot: the card already shows the website, email and phone (as links), so they are not repeated.
@@ -60,4 +64,5 @@ export const DEFAULT_MENU = ['contact', 'save', 'website', 'links', 'sections', 
 export const ORGANIZATION_MENU = ['contact', 'save', 'qr', 'sections', 'address', 'links', 'language', 'exit'];
 export const MENU_ACTIONS = ['contact', 'save', 'qr', 'website', 'links', 'sections', 'address', 'copy-email', 'copy-phone', 'language', 'exit'];
 /** How profile links appear in the menu: one entry each, or one entry that opens the list. */
-export const LINK_DISPLAY = ['inline', 'list'];
+// auto (people's default): one entry each for one or two profiles, one list entry from three.
+export const LINK_DISPLAY = ['auto', 'inline', 'list'];

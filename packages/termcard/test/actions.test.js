@@ -18,9 +18,18 @@ const fakeSystem = ({ open = true, copy = true } = {}) => {
 
 const menu = (config, sys, lang = 'en') => buildMenu(config, lang, createTranslator(lang, config.strings), sys);
 
-test('default menu expands links and skips actions without data', () => {
+test("a person's default menu: QR codes, profiles, and nothing the card already shows", () => {
   const labels = menu(make({ email: undefined, website: undefined }), fakeSystem()).map((e) => e.label);
-  assert.deepEqual(labels, ['Save contact', 'View GitHub profile', 'View LinkedIn profile', 'Language', 'Exit']);
+  assert.deepEqual(labels, ['Save contact', 'Show QR code', 'View GitHub profile', 'View LinkedIn profile', 'Language', 'Exit']);
+  const ids = menu(make(), fakeSystem()).map((e) => e.id);
+  assert.ok(!ids.includes('website') && !ids.includes('copy-email'), 'the card shows them as links');
+  // From three profiles they move behind one entry; "inline" keeps them apart.
+  const three = { links: ['https://github.com/a', 'https://x.com/a', 'https://www.linkedin.com/in/a'] };
+  assert.ok(menu(make(three), fakeSystem()).some((e) => e.id === 'links'));
+  assert.ok(!menu(make({ ...three, menu: { links: 'inline' } }), fakeSystem()).some((e) => e.id === 'links'));
+  // The old menu is one list away.
+  const old = menu(make({ menu: { items: ['contact', 'save', 'website', 'links', 'copy-email', 'exit'] } }), fakeSystem()).map((e) => e.id);
+  assert.deepEqual(old, ['contact', 'save', 'website', 'link:github', 'link:linkedin', 'copy-email', 'exit']);
 });
 
 test('language entry only appears with more than one language', () => {
