@@ -275,3 +275,12 @@ test('a card shows "Title · Organization" and the status line', () => {
   assert.equal(new Set(widths(plain)).size, 1, plain);
   assert.throws(() => normalizeConfig({ name: 'X', status: 'a'.repeat(61) }), /status: must be at most 60/);
 });
+
+test('the menu keeps the terminal\'s text color when the card has a light background', async () => {
+  const { offCardTheme } = await import('../src/tui/app.js');
+  const theme = normalizeConfig({ name: 'X', theme: { preset: 'thaw', background: '#f4f1ea' } }).theme;
+  assert.equal(theme.text, '#1c1c1c', 'dark text on the light card');
+  assert.equal(offCardTheme(theme).text, 'default', 'the terminal\'s own color off the card');
+  const plain = normalizeConfig({ name: 'X' }).theme;
+  assert.equal(offCardTheme(plain), plain);
+});

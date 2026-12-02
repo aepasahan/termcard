@@ -21,8 +21,15 @@ import { buildMenu } from './actions.js';
 import * as system from '../system.js';
 import { Screen, rowsFor } from './screen.js';
 
+/** The theme for the menu and hints, which are drawn on the terminal, not on the card. */
+export function offCardTheme(theme) {
+  return theme.background && theme.background !== 'default' ? { ...theme, text: 'default' } : theme;
+}
+
 export function runInteractive(config, { lang: initialLang, depth, stdin, stdout }) {
-  const paint = createPainter(config.theme, depth);
+  // Everything painted here sits outside the card, on the terminal's own background. A text color
+  // picked to stay readable on the card's background (dark on a light card) would not be readable here.
+  const paint = createPainter(offCardTheme(config.theme), depth);
   const screen = new Screen(stdout);
   const state = { lang: initialLang, stack: [], status: null };
   let card = [];

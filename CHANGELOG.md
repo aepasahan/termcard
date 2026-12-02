@@ -4,6 +4,17 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.8.1, create-termcard 1.8.1 — 2026-12-02
+
+### termcard
+- **Fix:** with a light card background (e.g. `"background": "#f4f1ea"`), the selected menu entry
+  and the address view were drawn in the card's dark text color on the terminal's dark
+  background, and were hard to read. Everything outside the card now uses the terminal's own
+  text color.
+
+### create-termcard
+- Uses termcard 1.8.1.
+
 ## termcard 1.8.0, create-termcard 1.8.0 — 2026-12-02
 
 ### termcard
