@@ -25,13 +25,14 @@ export const contactPageUrl = (packageName) =>
 
 /**
  * The QR codes a card can show: the contact and the website. A published card's contact code is a
+ * short link to its contact page (`contactUrl` for a card hosted on termcard.dev); otherwise it is a
  * short link to its contact page (a small code that any phone camera opens); a card without an npm
  * name (a local preview) carries the vCard itself: without notes and profiles, or, when that makes
  * a large code, just name, organization, phone, email and website.
  * Codes that do not fit in a QR code at all are left out.
  */
-export function cardQrCodes(config, lang, { packageName } = {}) {
-  const page = contactPageUrl(packageName);
+export function cardQrCodes(config, lang, { packageName, contactUrl } = {}) {
+  const page = contactUrl ?? contactPageUrl(packageName);
   const contact = page
     ? encodeQr(page)
     : encodeQr(createVCard(config, lang, { compact: true }), { maxVersion: COMFORTABLE_QR_VERSION }) ??
@@ -48,7 +49,7 @@ const offline = { openExternal: unavailable, copyToClipboard: unavailable, write
 
 const host = (url) => new URL(url).host.replace(/^www\./, '');
 
-export function buildMenu(config, lang, t, sys = offline, { packageName } = {}) {
+export function buildMenu(config, lang, t, sys = offline, { packageName, contactUrl } = {}) {
   const icon = (key, link) => iconFor(config.icons, key, link);
   const done = (ok, key, value) => ({ ok, status: t(key, { value }) });
   const browse = (url) => async () =>
@@ -89,7 +90,7 @@ export function buildMenu(config, lang, t, sys = offline, { packageName } = {}) 
         run: browse(config.website),
       },
     qr: () => {
-      const codes = cardQrCodes(config, lang, { packageName });
+      const codes = cardQrCodes(config, lang, { packageName, contactUrl });
       if (!codes.length) return null;
       const label = (qr) => t(qr.kind === 'contact' ? 'action.qrContact' : 'action.qrWebsite');
       const hint = (qr) => (qr.kind === 'contact' ? t('hint.qr') : t('hint.qrWebsite', { host: host(config.website) }));

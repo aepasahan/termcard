@@ -11,6 +11,7 @@ import { serveMcp } from './mcp/server.js';
 import { removeCard } from './project/remove.js';
 import { normalizeConfig } from './config/schema.js';
 import { DEMO_CARD } from './demo.js';
+import { fetchHostedCard, HostedCardError, HOSTED_NAME, HOSTED_SITE } from './hosted.js';
 
 const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const DEFAULT_CONFIG = 'card.config.json';
@@ -19,6 +20,7 @@ const HELP = `Termcard ${VERSION} — terminal business cards
 
 Usage:
   termcard demo                      Open a sample card to see what Termcard does
+  termcard <name>                    Open a card hosted on termcard.dev (Termcard Pro)
   termcard preview [config]          Show the card (accepts the same flags as the card itself)
   termcard validate [config]         Check a config and list any problems
   termcard build [config] [--out d]  Write terminal, web, vCard and curl files (default: dist)
@@ -108,6 +110,19 @@ export async function cli(argv, io = { stdout: process.stdout, stderr: process.s
       return 1;
     }
     throw error;
+  }
+
+  // `npx termcard jane`: a card hosted on termcard.dev.
+  if (HOSTED_NAME.test(command)) {
+    let config;
+    try {
+      config = await fetchHostedCard(command, io.fetch);
+    } catch (error) {
+      if (!(error instanceof HostedCardError || error instanceof ConfigError)) throw error;
+      io.stderr.write(`${error.message}\n`);
+      return 1;
+    }
+    return run(config, { argv: rest, ...io, contactUrl: `${HOSTED_SITE}/${command}` });
   }
 
   io.stderr.write(`Unknown command "${command}".\n\n${HELP}\n`);

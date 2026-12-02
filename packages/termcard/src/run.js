@@ -37,7 +37,7 @@ const publicProfile = (config) => {
  * Runs a card from a normalized config.
  * @returns {Promise<number>} process exit code
  */
-export async function run(config, { argv = process.argv.slice(2), env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr, packageName } = {}) {
+export async function run(config, { argv = process.argv.slice(2), env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr, packageName, contactUrl } = {}) {
   let flags;
   try {
     ({ values: flags } = parseArgs({
@@ -76,7 +76,7 @@ export async function run(config, { argv = process.argv.slice(2), env = process.
     stdout.write(`\n${toAnsi(layoutCard(config, lang), config.theme, depth)}\n\n${credit}`);
     return 0;
   }
-  await runInteractive(config, { lang, depth, stdin, stdout, packageName });
+  await runInteractive(config, { lang, depth, stdin, stdout, packageName, contactUrl });
   return 0;
 }
 

@@ -115,6 +115,7 @@ Termcard also ships a small tool for card owners. Visitors never see or need it.
 | Command | What it does |
 | ------- | ------------ |
 | `npx termcard demo` | Opens a sample card, so you can see what Termcard does. |
+| `npx termcard <name>` | Opens a card hosted on termcard.dev ([Termcard Pro](https://termcard.dev/pricing)). |
 | `npx termcard preview` | Opens your card locally, exactly as visitors will see it. |
 | `npx termcard validate` | Checks your config and explains any mistakes. |
 | `npx termcard mcp` | Runs the MCP server for AI assistants (see [docs/mcp.md](docs/mcp.md)). |
