@@ -31,8 +31,7 @@ In the Claude app, add the marketplace `aepasahan/termcard` under **Customize â€
 | Skill `termcard-cards` | Teaches Claude the workflow for looking up and creating cards, and how to help when the tools aren't available. |
 
 It works in Claude chat on the web, desktop and mobile, in Cowork and in Claude Code â€” nothing to
-install. Prefer a local server that can also write the project folder for you? Use
-`claude mcp add termcard -- npx -y termcard mcp` instead (needs Node.js 18.18+).
+install. The plugin declares this one server (in `.mcp.json`) and nothing else.
 
 ## What it runs, sends and writes
 

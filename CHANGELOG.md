@@ -4,6 +4,16 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.8.2, create-termcard 1.8.2 — 2026-12-02
+
+### Claude plugin
+- The plugin refers only to the MCP server it declares, Termcard's hosted server at
+  `https://mcp.termcard.dev/mcp`: the README no longer suggests adding the local server, and the
+  skill no longer mentions its `create_card_project` tool. (Plugin directory review.)
+
+### termcard, create-termcard
+- No changes; versions follow the plugin.
+
 ## termcard 1.8.1, create-termcard 1.8.1 — 2026-12-02
 
 ### termcard
