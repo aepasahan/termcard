@@ -153,3 +153,12 @@ test('the QR entry lets the visitor pick the contact or the website', async () =
   assert.equal(shown.kind, 'qr');
   assert.match(shown.title, /Website/);
 });
+
+test('a published card shows its short contact link as the contact QR', async () => {
+  const config = make({ type: 'organization' });
+  const size = async (options) => {
+    const pick = (await buildMenu(config, 'en', createTranslator('en', config.strings), fakeSystem(), options).find((e) => e.id === 'qr').run()).view;
+    return (await pick.items[0].run()).view.modules.length;
+  };
+  assert.ok((await size({ packageName: 'acme' })) < (await size()));
+});
