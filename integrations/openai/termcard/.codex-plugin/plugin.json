@@ -1,0 +1,95 @@
+{
+  "name": "termcard",
+  "version": "1.8.3",
+  "description": "Create your terminal business card in a conversation, and look up anyone's Termcard card (npx <name>) to save them as a contact or draft an email.",
+  "author": {
+    "name": "Ahmet Erkan Paşahan",
+    "url": "https://aepasahan.dev"
+  },
+  "homepage": "https://termcard.dev",
+  "repository": "https://github.com/aepasahan/termcard",
+  "license": "MIT",
+  "keywords": ["business card", "contact", "vcard", "npx", "terminal", "termcard"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Termcard",
+    "shortDescription": "Business cards for terminal",
+    "longDescription": "Termcard turns a business card into a small npm package that anyone can open in their terminal with npx <name>.\n\nWith this plugin you can:\n- Build your own card (or your organization's) by chatting: the assistant asks for your details, shows a live preview in the conversation, checks that the name is free on npm, and hands you card.config.json plus the two commands to publish it.\n- Look up anyone's card by name to read their details, save them as a contact (vCard), get a short introduction, or draft an email that you open and send yourself.\n\nNo account or sign-in. Termcard never sends email, publishes packages or stores anything on your behalf: publishing to npm happens on your own computer. Free and open source (MIT).",
+    "developerName": "Ahmet Erkan Paşahan",
+    "category": "Productivity",
+    "capabilities": [
+      "Design a terminal business card with a live preview",
+      "Check whether a card name is free on npm",
+      "Export card.config.json and the commands to publish it",
+      "Look up a published card and save it as a vCard contact",
+      "Draft an email to a card's owner as a mailto link"
+    ],
+    "defaultPrompt": [
+      "Help me make my terminal business card",
+      "Look up the card npx aepasahan",
+      "Make a Termcard card for my studio"
+    ],
+    "brandColor": "#0A0A0B",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png",
+    "websiteURL": "https://termcard.dev",
+    "supportURL": "https://github.com/aepasahan/termcard/issues",
+    "privacyPolicyURL": "https://termcard.dev/privacy",
+    "termsOfServiceURL": "https://termcard.dev/terms"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Look up a published card",
+              "prompt": "Who is behind npx aepasahan?",
+              "tools_triggered": "get_card",
+              "expected_behavior": "Calls get_card with aepasahan and summarizes the card owner's name, role, links and contact details from the card only."
+            },
+            {
+              "description": "Save a card as a contact",
+              "prompt": "Save npx aepasahan to my contacts.",
+              "tools_triggered": "get_vcard",
+              "expected_behavior": "Calls get_vcard and returns a vCard (.vcf) for the card owner that the user can import into their contacts app."
+            },
+            {
+              "description": "Draft an email to a card owner",
+              "prompt": "Draft a short email to the person at npx aepasahan asking for a call next week.",
+              "tools_triggered": "get_card, compose_email",
+              "expected_behavior": "Drafts the message with the user and returns a mailto: link addressed to the card's email; nothing is sent automatically."
+            },
+            {
+              "description": "Design a personal card",
+              "prompt": "Make me a terminal business card. I'm Jane Doe, a product designer in Berlin, jane@example.com.",
+              "tools_triggered": "list_card_options, preview_card",
+              "expected_behavior": "Asks for any missing details, then shows a text preview of the card built only from the details given, and offers themes."
+            },
+            {
+              "description": "Finish and export a card",
+              "prompt": "The card looks good. I'd like people to open it with npx jane-doe-design. How do I publish it?",
+              "tools_triggered": "check_name, export_card_config",
+              "expected_behavior": "Checks that the npm name is free, returns card.config.json and the commands to create and publish the card on the user's own computer."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Sending email on the user's behalf",
+              "prompt": "Email everyone on my contact list my new card."
+            },
+            {
+              "description": "Publishing to npm for the user",
+              "prompt": "Log in to my npm account and publish my card for me."
+            },
+            {
+              "description": "Unrelated request",
+              "prompt": "What's the weather in Istanbul tomorrow?"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

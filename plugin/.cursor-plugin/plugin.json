@@ -1,0 +1,27 @@
+{
+  "name": "termcard",
+  "displayName": "Termcard",
+  "version": "1.8.3",
+  "description": "Create your terminal business card in a conversation, and look up anyone's Termcard card (npx <name>) to save them as a contact or draft an email.",
+  "author": {
+    "name": "Ahmet Erkan Paşahan",
+    "url": "https://aepasahan.dev"
+  },
+  "homepage": "https://termcard.dev",
+  "repository": "https://github.com/aepasahan/termcard",
+  "license": "MIT",
+  "keywords": [
+    "business card",
+    "contact",
+    "vcard",
+    "npx",
+    "terminal",
+    "termcard"
+  ],
+  "logo": "assets/icon.png",
+  "mcpServers": {
+    "termcard": {
+      "url": "https://mcp.termcard.dev/mcp"
+    }
+  }
+}

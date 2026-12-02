@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "termcard": {
+      "url": "https://mcp.termcard.dev/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": { "type": "none" }
+        }
+      }
+    }
+  }
+}

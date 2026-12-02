@@ -4,6 +4,24 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.8.3, create-termcard 1.8.3 — 2026-12-02
+
+### Plugins and extensions
+- **Cursor plugin:** `plugin/.cursor-plugin/plugin.json` (and `.cursor-plugin/marketplace.json`),
+  using the hosted MCP server and the same skill as the Claude plugin.
+- **Gemini CLI extension:** `gemini-extension.json` and `GEMINI.md` at the repository root:
+  `gemini extensions install https://github.com/aepasahan/termcard`.
+- **OpenAI plugin (ChatGPT and Codex):** `integrations/openai/termcard`, with its listing,
+  review test cases and the hosted MCP server (no sign-in); `.agents/plugins/marketplace.json`
+  lists it for Codex.
+- The Claude plugin uses the new Termcard icon.
+
+### termcard
+- Every MCP tool now states all three safety hints (`readOnlyHint`, `openWorldHint`,
+  `destructiveHint`) instead of leaving `destructiveHint` to the client's default.
+- The hosted server can serve OpenAI's domain verification token at
+  `/.well-known/openai-apps-challenge`.
+
 ## termcard 1.8.2, create-termcard 1.8.2 — 2026-12-02
 
 ### Claude plugin

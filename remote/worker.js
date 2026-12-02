@@ -4,6 +4,7 @@
  *
  *   https://mcp.termcard.dev/mcp   MCP endpoint (rate-limited per client IP)
  *   /favicon.ico, /icon.png        the Termcard icon, for directories and clients
+ *   /.well-known/openai-apps-challenge   OpenAI's domain verification token (OPENAI_APPS_CHALLENGE)
  *
  * The website (https://termcard.dev) is a separate project on Vercel.
  */
@@ -28,6 +29,14 @@ export default {
 
     if (ICON_PATHS.has(url.pathname)) {
       return new Response(icon, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
+    }
+
+    // OpenAI's app directory checks that we own this domain: it expects only the token, as plain text.
+    if (url.pathname === '/.well-known/openai-apps-challenge') {
+      const token = (env.OPENAI_APPS_CHALLENGE ?? '').trim();
+      return token
+        ? new Response(token, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } })
+        : new Response('Not found', { status: 404 });
     }
 
     // Protects the free request quota from a single noisy client. Claude's requests arrive

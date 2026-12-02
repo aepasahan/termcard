@@ -25,6 +25,9 @@ enabled = false
 # Browser origins allowed to call the server, comma-separated (e.g. a web MCP inspector).
 # Requests without an Origin header, such as Claude's, are always allowed.
 ALLOWED_ORIGINS = ""
+# The domain verification token from OpenAI's plugin portal, served at /.well-known/openai-apps-challenge.
+# It is public by design (OpenAI fetches it); empty means the path returns 404.
+OPENAI_APPS_CHALLENGE = ""
 
 # Per-client-IP limit for MCP requests: 600 per minute, counted per Cloudflare location.
 [[ratelimits]]
