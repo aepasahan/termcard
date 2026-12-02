@@ -4,6 +4,12 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## Unreleased
+
+### Plugins and extensions
+- OpenAI plugin listing: the long description no longer says "free" (the directory reads it as
+  pricing); it says "Open source (MIT)".
+
 ## termcard 1.8.3, create-termcard 1.8.3 — 2026-12-02
 
 ### Plugins and extensions
