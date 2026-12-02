@@ -27,7 +27,7 @@ enabled = false
 ALLOWED_ORIGINS = ""
 # The domain verification token from OpenAI's plugin portal, served at /.well-known/openai-apps-challenge.
 # It is public by design (OpenAI fetches it); empty means the path returns 404.
-OPENAI_APPS_CHALLENGE = ""
+OPENAI_APPS_CHALLENGE = "Q7WnTUgxtVST_tcprmR_p1u_O87uQaEOxgMweyO5924"
 
 # Per-client-IP limit for MCP requests: 600 per minute, counted per Cloudflare location.
 [[ratelimits]]
