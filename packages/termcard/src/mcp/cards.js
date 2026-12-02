@@ -1,7 +1,9 @@
 /**
  * Where the MCP server gets cards from:
  * - the card it was started with (`npx <card> --mcp`), read locally, no network;
- * - any other termcard card on npm, looked up by package name.
+ * - any other termcard card on npm, looked up by package name;
+ * - cards hosted on termcard.dev (Termcard Pro), as "termcard.dev/<name>" or "npx termcard <name>",
+ *   or by plain name when npm has no card under it.
  *
  * Remote cards come only from the npm registry: the published tarball is downloaded, checked
  * against npm's integrity hash, and card.config.json is read from it. They are untrusted input:
@@ -13,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { normalizeConfig, ConfigError } from '../config/schema.js';
 import { ToolError } from './protocol.js';
+import { fetchHostedCard, HostedCardError, HOSTED_NAME } from '../hosted.js';
 
 const REGISTRY = 'https://registry.npmjs.org';
 const MAX_BYTES = 64 * 1024; // card.config.json and registry metadata
@@ -91,9 +94,41 @@ export async function fetchCard(packageName, fetchImpl = globalThis.fetch) {
   }
 }
 
+/** A card hosted on termcard.dev. Returns { config, packageName, command, hosted }. */
+export async function fetchHosted(name, fetchImpl = globalThis.fetch) {
+  try {
+    const config = await fetchHostedCard(name, fetchImpl);
+    return { config, packageName: name, command: `npx termcard ${name}`, hosted: true };
+  } catch (error) {
+    if (error instanceof HostedCardError) throw new ToolError(error.message.split('\n')[0]);
+    if (error instanceof ConfigError) throw new ToolError(`The card "${name}" has an invalid configuration.`);
+    throw error;
+  }
+}
+
+const HOSTED_FORM = /^(?:https?:\/\/)?(?:www\.)?termcard\.dev\/([a-z0-9-]+)\/?$|^(?:npx\s+)?termcard\s+([a-z0-9-]+)$/;
+const NOT_ON_NPM = /^There is no npm package called|is not a Termcard business card/;
+
+/** Finds a card by what the user typed: a hosted form, an npm name, or a hosted name npm doesn't have. */
+export async function lookupCard(wanted, fetchImpl = globalThis.fetch) {
+  const hosted = wanted.match(HOSTED_FORM);
+  if (hosted) return fetchHosted(hosted[1] ?? hosted[2], fetchImpl);
+  try {
+    return await fetchCard(wanted, fetchImpl);
+  } catch (error) {
+    if (!(error instanceof ToolError) || !NOT_ON_NPM.test(error.message) || !HOSTED_NAME.test(wanted)) throw error;
+    try {
+      return await fetchHosted(wanted, fetchImpl);
+    } catch (hostedError) {
+      if (/no card called/.test(hostedError.message)) throw new ToolError(`${error.message} There is no card called "${wanted}" on termcard.dev either.`);
+      throw hostedError;
+    }
+  }
+}
+
 /**
  * @param {{ pinned?: { config, packageName }, fetch?: typeof fetch }} options
- * @returns {(name?: string) => Promise<{ config, packageName }>}
+ * @returns {(name?: string) => Promise<{ config, packageName, command? }>}
  */
 // Looked-up cards are kept briefly, so updates to a card show up and memory stays bounded
 // on a long-running (remote) server.
@@ -107,7 +142,7 @@ export function createCardSource({ pinned, fetch: fetchImpl = globalThis.fetch, 
     if (entry && entry.expires > now()) return entry.card;
     cache.delete(wanted);
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value); // oldest first
-    const card = fetchCard(wanted, fetchImpl).catch((e) => (cache.delete(wanted), Promise.reject(e)));
+    const card = lookupCard(wanted, fetchImpl).catch((e) => (cache.delete(wanted), Promise.reject(e)));
     cache.set(wanted, { card, expires: now() + CACHE_TTL_MS });
     return card;
   };
@@ -121,7 +156,7 @@ export function createCardSource({ pinned, fetch: fetchImpl = globalThis.fetch, 
       card = await cached(wanted);
     }
     if (card.config.mcp === false) {
-      throw new ToolError(`The owner of "${card.packageName}" has chosen not to share this card with AI assistants. It can still be opened in a terminal: npx ${card.packageName}`);
+      throw new ToolError(`The owner of "${card.packageName}" has chosen not to share this card with AI assistants. It can still be opened in a terminal: ${card.command ?? `npx ${card.packageName}`}`);
     }
     return card;
   };
