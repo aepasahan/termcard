@@ -4,6 +4,15 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.10.0, create-termcard 1.10.0 — 2026-12-03
+
+### termcard
+- **Cards hosted on termcard.dev (Termcard Pro).** `npx termcard <name>` opens a card hosted on
+  termcard.dev: the CLI downloads its config (only the name is sent) and runs it like any card. Its
+  contact QR code opens `https://termcard.dev/<name>`. Names are 3 to 32 lowercase letters, digits and
+  dashes; an unknown name says so and suggests `npx <name>` for npm cards.
+- `run(config, { contactUrl })` and `cardQrCodes(config, lang, { contactUrl })` set the contact QR's link.
+
 ## termcard 1.9.0, create-termcard 1.9.0 — 2026-12-03
 
 ### termcard

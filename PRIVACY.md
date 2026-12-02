@@ -5,7 +5,11 @@ collected, stored or transmitted.
 
 ## People running a card (`npx <name>`)
 
-- **No tracking, analytics or telemetry.** A card makes no network requests of its own.
+- **No tracking, analytics or telemetry.** A card makes no network requests of its own. The one
+  exception is a card hosted on termcard.dev (Termcard Pro): `npx termcard <name>` downloads that
+  card's config from termcard.dev, sending only its name, and termcard.dev counts the open (a number
+  per day for the card's owner; nothing about the visitor). See the
+  [site's privacy policy](https://termcard.dev/privacy#pro).
 - Actions such as *Get in touch*, *Visit website* or *Copy email* hand a link to the
   visitor's own email client, browser or clipboard, only when they choose that action.
   *Open in maps* opens the card owner's address in Google Maps the same way.
