@@ -22,3 +22,11 @@ test('the Desktop extension declares every MCP tool and a privacy policy', async
   assert.deepEqual(manifest.tools.map((t) => t.name), tools.map((t) => t.name));
   assert.ok(manifest.privacy_policies.every((url) => url.startsWith('https://')));
 });
+
+test('the Gemini CLI extension uses the hosted server and the same instructions as the Claude skill', () => {
+  const gemini = json('gemini-extension.json');
+  assert.equal(gemini.version, version);
+  assert.deepEqual(gemini.mcpServers.termcard, { httpUrl: 'https://mcp.termcard.dev/mcp' });
+  const body = (text) => text.replace(/^---[\s\S]*?---\s*/, '').replace(/^<!--[\s\S]*?-->\s*/, '').trim();
+  assert.equal(body(read(gemini.contextFileName)), body(read('plugin/skills/termcard-cards/SKILL.md')));
+});
