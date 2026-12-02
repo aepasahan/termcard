@@ -270,7 +270,7 @@ menu. Set `"menu": false` to always print the card only.
 | `copy-email`  | Copies the email address. |
 | `copy-phone`  | Copies the phone number. |
 | `sections`    | One entry per section, each opening its list. |
-| `qr`          | QR codes to scan with a phone: one saves the contact, one opens the website; the visitor picks. A contact too long for a QR code is shortened to name, phone, email and website. In the default menu. |
+| `qr`          | QR codes to scan with a phone: one saves the contact, one opens the website; the visitor picks. A published card's contact code opens its page on termcard.dev (`termcard.dev/c/<name>`) with an *Add to contacts* button, so it stays as small as the website code; a card without an npm name puts the vCard in the code (shortened to name, phone, email and website when it is too long). In the default menu. |
 | `address`     | Shows the address (or the location) and the opening hours, with *Open in maps* (Google Maps, in the browser) and *Copy address*. Default for organizations. |
 | `language`    | Language picker (only with 2+ languages). |
 | `exit`        | Closes the card. |

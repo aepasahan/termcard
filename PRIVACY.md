@@ -9,7 +9,12 @@ collected, stored or transmitted.
 - Actions such as *Get in touch*, *Visit website* or *Copy email* hand a link to the
   visitor's own email client, browser or clipboard, only when they choose that action.
   *Open in maps* opens the card owner's address in Google Maps the same way.
-- QR codes are drawn in the terminal from the card's own details; nothing is sent anywhere.
+- QR codes are drawn in the terminal; drawing them sends nothing anywhere. A published card's
+  contact code is a link to its page on termcard.dev (`https://termcard.dev/c/<name>`): a phone
+  that scans it opens that page, which reads the card from npm and offers its vCard. termcard.dev
+  keeps no record of who opened it beyond its host's standard request logs (see the
+  [site's privacy policy](https://termcard.dev/privacy)). A card without an npm name puts the
+  contact itself in the code.
 - *Save contact* writes the card owner's vCard to a private temporary folder
   (permissions `0600`) on the visitor's machine and opens it. Nothing about the visitor
   is written.

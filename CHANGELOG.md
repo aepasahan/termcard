@@ -4,7 +4,16 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
-## Unreleased
+## termcard 1.9.0, create-termcard 1.9.0 — 2026-12-03
+
+### termcard
+- **A small contact QR code.** The "Add contact" code of a published card is now a short link,
+  `https://termcard.dev/c/<package-name>`, the same size as the website code (25 to 29 modules
+  instead of 41 to 49). A phone camera opens a page with the card's contact details and an
+  "Add to contacts" button that saves the vCard. A card without an npm name (a local preview,
+  `termcard demo`) still carries the vCard itself in the code.
+- `buildMenu(config, lang, t, sys, { packageName })` and `cardQrCodes(config, lang, { packageName })`
+  take the card's npm name; `contactPageUrl(packageName)` returns its contact page.
 
 ### Plugins and extensions
 - OpenAI plugin listing: the long description no longer says "free" (the directory reads it as

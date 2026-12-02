@@ -15,15 +15,27 @@ import { encodeQr } from '../render/qr.js';
 // Small codes fit a terminal window and scan easily; past this size the contact is shortened.
 const COMFORTABLE_QR_VERSION = 6;
 
+/** The page on termcard.dev that shows a published card's contact with an "Add to contacts" button. */
+export const CONTACT_PAGE = 'https://termcard.dev/c/';
+const PACKAGE_NAME = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
+
+/** The short contact link of a published card, or undefined when the card has no npm name. */
+export const contactPageUrl = (packageName) =>
+  typeof packageName === 'string' && packageName.length <= 214 && PACKAGE_NAME.test(packageName) ? CONTACT_PAGE + packageName : undefined;
+
 /**
- * The QR codes a card can show: the contact (the vCard without notes and profiles, or, when that
- * makes a large code, just name, organization, phone, email and website) and the website.
+ * The QR codes a card can show: the contact and the website. A published card's contact code is a
+ * short link to its contact page (a small code that any phone camera opens); a card without an npm
+ * name (a local preview) carries the vCard itself: without notes and profiles, or, when that makes
+ * a large code, just name, organization, phone, email and website.
  * Codes that do not fit in a QR code at all are left out.
  */
-export function cardQrCodes(config, lang) {
-  const contact =
-    encodeQr(createVCard(config, lang, { compact: true }), { maxVersion: COMFORTABLE_QR_VERSION }) ??
-    encodeQr(createVCard(config, lang, { minimal: true }));
+export function cardQrCodes(config, lang, { packageName } = {}) {
+  const page = contactPageUrl(packageName);
+  const contact = page
+    ? encodeQr(page)
+    : encodeQr(createVCard(config, lang, { compact: true }), { maxVersion: COMFORTABLE_QR_VERSION }) ??
+      encodeQr(createVCard(config, lang, { minimal: true }));
   const website = config.website && encodeQr(config.website);
   return [contact && { kind: 'contact', code: contact }, website && { kind: 'website', code: website }].filter(Boolean);
 }
@@ -36,7 +48,7 @@ const offline = { openExternal: unavailable, copyToClipboard: unavailable, write
 
 const host = (url) => new URL(url).host.replace(/^www\./, '');
 
-export function buildMenu(config, lang, t, sys = offline) {
+export function buildMenu(config, lang, t, sys = offline, { packageName } = {}) {
   const icon = (key, link) => iconFor(config.icons, key, link);
   const done = (ok, key, value) => ({ ok, status: t(key, { value }) });
   const browse = (url) => async () =>
@@ -77,7 +89,7 @@ export function buildMenu(config, lang, t, sys = offline) {
         run: browse(config.website),
       },
     qr: () => {
-      const codes = cardQrCodes(config, lang);
+      const codes = cardQrCodes(config, lang, { packageName });
       if (!codes.length) return null;
       const label = (qr) => t(qr.kind === 'contact' ? 'action.qrContact' : 'action.qrWebsite');
       const hint = (qr) => (qr.kind === 'contact' ? t('hint.qr') : t('hint.qrWebsite', { host: host(config.website) }));

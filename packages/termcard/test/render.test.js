@@ -252,6 +252,19 @@ test('QR codes: the contact (shortened when needed) and the website', async () =
   assert.deepEqual(kinds(make({ ...long, ...huge, website: undefined })), []);
 });
 
+test('a published card contact QR is a short link, as small as the website code', async () => {
+  const { cardQrCodes, contactPageUrl } = await import('../src/tui/actions.js');
+  const codes = cardQrCodes(make(), 'en', { packageName: 'jane' });
+  assert.deepEqual(codes.map((q) => q.kind), ['contact', 'website']);
+  assert.ok(codes[0].code.modules.length <= 29, `contact code is ${codes[0].code.modules.length} modules`);
+  assert.ok(codes[0].code.modules.length < cardQrCodes(make(), 'en')[0].code.modules.length);
+  assert.equal(contactPageUrl('jane'), 'https://termcard.dev/c/jane');
+  assert.equal(contactPageUrl('@acme/card'), 'https://termcard.dev/c/@acme/card');
+  // Not an npm name (a local preview, or something odd in package.json): the vCard itself.
+  for (const name of [undefined, '', 'Jane Doe', '../x', 'a/b', 'x'.repeat(215)]) assert.equal(contactPageUrl(name), undefined, String(name));
+  assert.equal(cardQrCodes(make(), 'en', { packageName: 'Jane Doe' })[0].code.modules.length, cardQrCodes(make(), 'en')[0].code.modules.length);
+});
+
 test('a long address wraps under its value and keeps the frame aligned', () => {
   const address = 'Mecidiyeköy Mah. Selahattin Pınar Aralığı Sk. Hüseyin Özer İş Merkezi No: 3 Kat:4, D: 8 Şişli-Istanbul, 34387';
   const plain = toPlain(layoutCard(make({ type: 'organization', name: 'Creetivelab', icons: 'symbols', address, card: { fields: ['address'] } }), 'en'));

@@ -76,7 +76,7 @@ export async function run(config, { argv = process.argv.slice(2), env = process.
     stdout.write(`\n${toAnsi(layoutCard(config, lang), config.theme, depth)}\n\n${credit}`);
     return 0;
   }
-  await runInteractive(config, { lang, depth, stdin, stdout });
+  await runInteractive(config, { lang, depth, stdin, stdout, packageName });
   return 0;
 }
 
