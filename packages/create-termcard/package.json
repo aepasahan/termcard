@@ -20,11 +20,15 @@
     "node": ">=18.18"
   },
   "keywords": [
-    "termcard",
-    "create",
     "business-card",
-    "terminal",
-    "npx"
+    "create",
+    "digital-business-card",
+    "generator",
+    "mcp",
+    "npx",
+    "npx-card",
+    "termcard",
+    "terminal"
   ],
   "author": "Ahmet Erkan Paşahan <hello@termcard.dev> (https://aepasahan.dev)",
   "license": "MIT",
