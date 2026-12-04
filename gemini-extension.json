@@ -1,6 +1,6 @@
 {
   "name": "termcard",
-  "version": "1.12.0",
+  "version": "1.12.1",
   "description": "Create your terminal business card (npx yourname) by chatting, and look up anyone's Termcard card to save the contact or draft an email.",
   "mcpServers": {
     "termcard": {

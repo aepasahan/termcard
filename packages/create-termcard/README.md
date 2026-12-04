@@ -1,60 +1,57 @@
 <div align="center">
 
-# create-termcard
+<a href="https://termcard.dev"><img src="https://raw.githubusercontent.com/aepasahan/termcard/main/docs/logo-light.png" alt="Termcard" width="318" height="80"></a>
+
+### create-termcard
 
 **Create and publish your terminal business card in about two minutes.**
 
-Created by [Ahmet Erkan Paşahan](https://aepasahan.dev)
+[![Start the wizard](https://img.shields.io/badge/npm%20create%20termcard-D7AF5F?style=for-the-badge&logo=npm&logoColor=0A0A0B)](#start)
+[![Build it in the browser](https://img.shields.io/badge/Build%20in%20the%20browser-0A0A0B?style=for-the-badge&logo=googlechrome&logoColor=D7AF5F)](https://termcard.dev/build)
 
 [![npm](https://img.shields.io/npm/v/create-termcard?color=87afd7&label=npm)](https://www.npmjs.com/package/create-termcard)
+[![Downloads](https://img.shields.io/npm/dm/create-termcard?color=D7AF5F&label=downloads)](https://www.npmjs.com/package/create-termcard)
 [![Tests](https://img.shields.io/github/actions/workflow/status/aepasahan/termcard/ci.yml?branch=main&label=tests)](https://github.com/aepasahan/termcard/actions/workflows/ci.yml)
+[![Languages](https://img.shields.io/badge/languages-32-D7AF5F)](https://termcard.dev/docs/configuration#languages)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/aepasahan/termcard/blob/main/LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A518.18-339933?logo=node.js&logoColor=white)](https://nodejs.org)
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript/Guide/Modules)
 
-<img src="https://raw.githubusercontent.com/aepasahan/termcard/main/docs/demo.gif" width="560" alt="Animated demo of a finished termcard business card">
+<img src="https://raw.githubusercontent.com/termcard/brand/main/screenshots/termcard-08-create.png" width="720" alt="The create-termcard wizard asking for a name, languages and a theme, with a live preview of the card">
+
+**[Website](https://termcard.dev)** · **[Docs](https://termcard.dev/docs)** · **[Examples](https://termcard.dev/examples)** · **[termcard on npm](https://www.npmjs.com/package/termcard)**
 
 </div>
 
-## What is it?
-
-This is the setup wizard for [Termcard](https://www.npmjs.com/package/termcard). It turns
-a few answers into a published business card that anyone can open with `npx yourname` —
-no code, no templates to fork.
+## Start
 
 ```bash
 npm create termcard@latest
 ```
 
-## How it works
-
-1. **Tell it about you.** Name, role, a short description, email, website and profiles.
-   Everything except your name is optional.
-2. **Choose your languages.** 32 are built in, including Chinese, Hindi, Spanish, Arabic, Korean, Vietnamese and Tamil.
-3. **Make it yours.** A live preview lets you switch between three layouts, eight seasonal
-   color themes and icon styles until it looks right.
-4. **Pick a name.** The wizard checks that it's free on npm.
-5. **Publish.** Say yes and it signs you in to npm if needed and publishes your card.
-
-Afterwards, share your card with:
+No code and no templates to fork: answer a few questions and your card is live. Anyone can then open it with:
 
 ```bash
 npx yourname
 ```
 
+## How it works
+
+| Step | | |
+|:-:|---|---|
+| ![1](https://img.shields.io/badge/1-D7AF5F?style=flat-square) | **Tell it about you** | Name, role, a short description, email, website and profiles. Only your name is required. |
+| ![2](https://img.shields.io/badge/2-D7AF5F?style=flat-square) | **Choose languages** | 32 are built in, from Chinese, Hindi and Spanish to Korean, Vietnamese and Tamil. |
+| ![3](https://img.shields.io/badge/3-D7AF5F?style=flat-square) | **Make it yours** | A live preview while you try three layouts, eight seasonal themes and icon styles. |
+| ![4](https://img.shields.io/badge/4-D7AF5F?style=flat-square) | **Pick a name** | The wizard checks that it's free on npm. |
+| ![5](https://img.shields.io/badge/5-D7AF5F?style=flat-square) | **Publish** | Say yes: it signs you in to npm if needed and publishes your card. |
+
 To change anything later, edit `card.config.json` in the created folder and publish again.
 
-Your card is also ready for AI assistants: anyone using the
-[Termcard MCP server](https://termcard.dev/mcp) can ask
-about you by name. Set `"mcp": false` in `card.config.json` to opt out.
+## Other ways to create a card
 
-## Prefer to chat?
-
-With the [Termcard plugin or MCP server](https://termcard.dev/mcp),
-just ask your AI assistant: *"Create my terminal business card."* Any MCP-capable assistant
-works, and it uses the same building blocks as this wizard.
-
-## Without the wizard
+| | |
+|:-:|---|
+| 🌐 | **In the browser** with a live preview: [termcard.dev/build](https://termcard.dev/build) |
+| 💬 | **By chatting with your AI assistant**: *"Create my terminal business card."* Setup: [termcard.dev/mcp](https://termcard.dev/mcp) |
+| 🐙 | **From GitHub**, without installing anything: [termcard/card-template](https://github.com/termcard/card-template) |
 
 Already have a `card.config.json`? Create the package from it directly:
 
@@ -64,25 +61,26 @@ npm create termcard@latest -- --config card.config.json --name yourname --publis
 
 Run with `--help` to see every option.
 
+## Ready for AI assistants
+
+Anyone using the [Termcard MCP server](https://termcard.dev/mcp) can ask their assistant about you by name, and it
+answers from your card instead of guessing. Set `"mcp": false` in `card.config.json` to opt out.
+
 ## Privacy
 
-Everything you enter becomes public once your card is published, so share only what you're
-comfortable with. The wizard sends nothing anywhere except your chosen package name to npm,
-to check whether it's available (skip this with `--offline`).
+> 🔒 Everything you enter becomes public once your card is published, so share only what you're comfortable with.
+> The wizard sends nothing anywhere except your chosen package name to npm, to check that it's free
+> (skip this with `--offline`). Take your card down any time with `npx termcard remove`.
 
-## Requirements
-
-Node.js 18.18 or newer, on macOS, Linux or Windows, and a free [npm account](https://www.npmjs.com/signup)
-to publish.
+**Requirements:** Node.js 18.18 or newer, on macOS, Linux or Windows, and a free [npm account](https://www.npmjs.com/signup) to publish.
 
 ---
 
 <div align="center">
 
-Designed and built by **[Ahmet Erkan Paşahan](https://aepasahan.dev)** ·
-[LinkedIn](https://www.linkedin.com/in/aepasahan) · [GitHub](https://github.com/aepasahan/termcard) ·
-try it: `npx aepasahan`
+Designed and built by **[Ahmet Erkan Paşahan](https://github.com/aepasahan)** at **[Creetivelab](https://www.creetivelab.com)** ·
+[aepasahan.dev](https://aepasahan.dev) · [LinkedIn](https://www.linkedin.com/in/aepasahan) · [X](https://x.com/termcard_dev)
 
-MIT License
+Say hello: `npx aepasahan` · MIT License
 
 </div>
