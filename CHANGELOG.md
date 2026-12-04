@@ -4,6 +4,13 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.12.1, create-termcard 1.12.1 — 2026-12-05
+
+### Both packages
+- **New npm pages:** the READMEs now open with quick actions (create a card, the browser builder, the demo), show
+  every way to make a card, what visitors can do, screenshots, the AI apps that work with Termcard, and the
+  wizard's steps at a glance. No change in behavior.
+
 ## termcard 1.12.0, create-termcard 1.12.0 — 2026-12-05
 
 ### termcard
