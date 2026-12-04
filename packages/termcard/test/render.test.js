@@ -58,6 +58,16 @@ test('uppercasing is locale-aware (Turkish dotted İ)', () => {
   assert.match(plain, /I Ş I K/);
 });
 
+test('Greek names lose their accents in capitals', () => {
+  const plain = toPlain(layoutCard(make({ name: 'Γιώργος Παπαδόπουλος', language: { available: ['el'] } }), 'el'));
+  assert.match(plain, /Γ Ι Ω Ρ Γ Ο Σ/);
+});
+
+test('Thai and Korean text keep the frame aligned', () => {
+  const plain = toPlain(layoutCard(make({ name: 'สมชาย ใจดี', title: 'นักพัฒนาซอฟต์แวร์', tagline: '김민준 · 개발자' }), 'en'));
+  assert.equal(new Set(widths(plain)).size, 1, plain);
+});
+
 test('wide characters keep the frame aligned', () => {
   const plain = toPlain(layoutCard(make({ name: '山田 太郎', tagline: '🚀 shipping ☕', template: 'compact' }), 'en'));
   assert.equal(new Set(widths(plain)).size, 1, plain);

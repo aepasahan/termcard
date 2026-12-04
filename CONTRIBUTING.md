@@ -42,7 +42,10 @@ packages/create-termcard/src
 - Add or update tests (`node --test`) for any behavior change.
 - **Adding a language:** copy `packages/termcard/src/i18n/locales/en.js`, translate every
   key, register it in `i18n/index.js` (and in the RTL list if it is written right to left).
-  A test checks that all locales have the same keys. Native speakers' reviews are very welcome.
+  A test checks that all locales have the same keys. Native speakers' reviews are very welcome:
+  the newer translations (`zh-hant`, `vi`, `ko`, `fa`, `it`, `ms`, `th`, `sw`, `fil`, `pl`, `uk`,
+  `ro`, `nl`, `el`, `hu`, `cs`, `he`) have not been reviewed by a native speaker yet. Scripts with
+  combining marks also need their ranges in `COMBINING` (`src/text.js`) so cards stay aligned.
 - Note user-facing changes in `CHANGELOG.md`. Versions follow [Semantic Versioning](https://semver.org).
 
 ## Releasing

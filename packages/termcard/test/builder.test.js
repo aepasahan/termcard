@@ -28,7 +28,7 @@ test('every tool has a title and declares whether it only reads', async () => {
 test('list_card_options describes fields, themes and all languages', async () => {
   const options = (await call('list_card_options')).structuredContent;
   assert.equal(options.themes.length, 8);
-  assert.equal(options.languages.length, 14);
+  assert.equal(options.languages.length, 31);
   assert.equal(options.languages.find((l) => l.code === 'ar').direction, 'rtl');
   assert.equal(options.example.name, 'Jane Doe');
 });

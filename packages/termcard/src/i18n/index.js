@@ -22,9 +22,30 @@ import ru from './locales/ru.js';
 import id from './locales/id.js';
 import ur from './locales/ur.js';
 import ja from './locales/ja.js';
+import zhHant from './locales/zh-hant.js';
+import vi from './locales/vi.js';
+import ko from './locales/ko.js';
+import fa from './locales/fa.js';
+import it from './locales/it.js';
+import ms from './locales/ms.js';
+import th from './locales/th.js';
+import sw from './locales/sw.js';
+import fil from './locales/fil.js';
+import pl from './locales/pl.js';
+import uk from './locales/uk.js';
+import ro from './locales/ro.js';
+import nl from './locales/nl.js';
+import el from './locales/el.js';
+import hu from './locales/hu.js';
+import cs from './locales/cs.js';
+import he from './locales/he.js';
 
-// The most widely spoken languages, plus Turkish, German and French.
-const LOCALES = { en, zh, hi, es, ar, fr, bn, pt, ru, id, ur, de, ja, tr };
+// Chosen by two measures: how many people speak the language, and how many of them are developers
+// (the people who run npx). The order is the display order in pickers.
+const LOCALES = {
+  en, zh, 'zh-hant': zhHant, hi, es, ar, fr, bn, pt, ru, id, ur, de, ja, tr,
+  vi, ko, fa, it, ms, th, sw, fil, pl, uk, ro, nl, el, hu, cs, he,
+};
 export const BUILT_IN_LANGUAGES = Object.keys(LOCALES);
 
 /** Returns a translator bound to one language, honoring the card's own string overrides. */
@@ -53,6 +74,19 @@ function baseLanguage(locale) {
   return locale.split(/[_.@-]/)[0].toLowerCase() || undefined;
 }
 
+// Traditional Chinese: an explicit Hant script, or the regions that write it (Taiwan, Hong Kong, Macau).
+const TRADITIONAL_CHINESE = /^zh[_-](hant|tw|hk|mo)\b/i;
+// Tagalog is the base of Filipino; systems report either code.
+const ALIASES = { tl: 'fil', iw: 'he', in: 'id' };
+
+/** Codes to try for a locale, most specific first: "zh_TW.UTF-8" → ["zh-hant", "zh"]. */
+function languageCodes(locale) {
+  const base = baseLanguage(locale);
+  if (!base) return [];
+  if (base === 'zh' && TRADITIONAL_CHINESE.test(locale)) return ['zh-hant', 'zh'];
+  return ALIASES[base] ? [ALIASES[base], base] : [base];
+}
+
 /**
  * Picks the language to show.
  * @param {{ default: string, available: string[] }} language normalized config.language
@@ -73,7 +107,7 @@ export function detectLanguage(language, { flag, env = {} } = {}) {
     // Intl unavailable (very old runtimes): ignore.
   }
   for (const candidate of candidates) {
-    const found = pick(baseLanguage(candidate));
+    const found = languageCodes(candidate).map(pick).find(Boolean);
     if (found) return found;
   }
   return available.includes('en') ? 'en' : available[0];
@@ -82,8 +116,8 @@ export function detectLanguage(language, { flag, env = {} } = {}) {
 /** Language from an HTTP Accept-Language header (used by the web/curl integrations). */
 export function languageFromHeader(header = '', available = ['en']) {
   for (const part of header.split(',')) {
-    const code = baseLanguage(part.split(';')[0].trim());
-    if (code && available.includes(code)) return code;
+    const code = languageCodes(part.split(';')[0].trim()).find((c) => available.includes(c));
+    if (code) return code;
   }
   return available.includes('en') ? 'en' : available[0];
 }

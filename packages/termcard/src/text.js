@@ -19,6 +19,9 @@ const COMBINING = [
   [0x0610, 0x061a], [0x064b, 0x065f], [0x0670, 0x0670], [0x06d6, 0x06dc], [0x06df, 0x06e4], [0x06e7, 0x06e8], [0x06ea, 0x06ed], // Arabic
   [0x0900, 0x0902], [0x093a, 0x093a], [0x093c, 0x093c], [0x0941, 0x0948], [0x094d, 0x094d], [0x0951, 0x0957], [0x0962, 0x0963], // Devanagari
   [0x0981, 0x0981], [0x09bc, 0x09bc], [0x09c1, 0x09c4], [0x09cd, 0x09cd], [0x09e2, 0x09e3], // Bengali
+  [0x0e31, 0x0e31], [0x0e34, 0x0e3a], [0x0e47, 0x0e4e], // Thai vowels above/below and tone marks
+  [0x0eb1, 0x0eb1], [0x0eb4, 0x0ebc], [0x0ec8, 0x0ece], // Lao
+  [0x1160, 0x11ff], // Hangul medial vowels and final consonants (decomposed syllables)
   [0x3099, 0x309a], // Japanese voicing marks
 ];
 
@@ -40,7 +43,7 @@ const WIDE_SYMBOLS = [
 
 const isWide = (cp) =>
   WIDE_SYMBOLS.some(([from, to]) => cp >= from && cp <= to) ||
-  (cp >= 0x1100 && cp <= 0x115f) || // Hangul Jamo
+  (cp >= 0x1100 && cp <= 0x115f) || // Hangul leading consonants
   (cp >= 0x2e80 && cp <= 0xa4cf && cp !== 0x303f) || // CJK … Yi
   (cp >= 0xac00 && cp <= 0xd7a3) || // Hangul syllables
   (cp >= 0xf900 && cp <= 0xfaff) || // CJK compatibility ideographs
@@ -78,8 +81,14 @@ export function localize(value, lang, fallback = 'en') {
 /** Whether text contains letters with upper/lower case (Latin, Greek, Cyrillic, …). */
 export const hasCase = (text) => /\p{Lu}|\p{Ll}/u.test(text);
 
-/** Locale-aware uppercase that keeps Turkish dotted/dotless i correct. */
-export const upper = (text, lang) => text.toLocaleUpperCase(lang === 'tr' || lang === 'az' ? 'tr-TR' : undefined);
+/**
+ * Locale-aware uppercase: keeps Turkish dotted/dotless i correct, and drops Greek accents, which
+ * Greek leaves off capitals ("Γιώργος" → "ΓΙΩΡΓΟΣ").
+ */
+export function upper(text, lang) {
+  if (lang === 'el') return text.normalize('NFD').replace(/[\u0301\u0342\u0345]/g, '').toUpperCase().normalize('NFC');
+  return text.toLocaleUpperCase(lang === 'tr' || lang === 'az' ? 'tr-TR' : undefined);
+}
 
 export const stripProtocol = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 

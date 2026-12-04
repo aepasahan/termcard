@@ -4,6 +4,22 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.11.0, create-termcard 1.11.0 — 2026-12-05
+
+### termcard
+- **31 languages (was 14).** New: Traditional Chinese (`zh-hant`), Vietnamese (`vi`), Korean (`ko`),
+  Persian (`fa`, right to left), Italian (`it`), Malay (`ms`), Thai (`th`), Swahili (`sw`), Filipino (`fil`),
+  Polish (`pl`), Ukrainian (`uk`), Romanian (`ro`), Dutch (`nl`), Greek (`el`), Hungarian (`hu`), Czech (`cs`)
+  and Hebrew (`he`, right to left). Chosen by how many people speak each language and how many of them are
+  developers. Native speakers' reviews are welcome (see CONTRIBUTING.md).
+- **Traditional Chinese is detected:** Taiwan, Hong Kong and Macau locales (`zh_TW`, `zh-Hant`…) open a card
+  in Traditional Chinese when it has it, and in Simplified Chinese otherwise. `tl` (Tagalog) locales get Filipino.
+- **Thai and Lao text keeps the card aligned:** their vowel and tone marks no longer count as columns.
+- **Greek names in capitals drop their accents**, as Greek typography does ("ΓΙΩΡΓΟΣ").
+
+### create-termcard
+- The language step offers all 31 languages.
+
 ## termcard 1.10.2, create-termcard 1.10.2 — 2026-12-04
 
 ### Both packages
