@@ -125,11 +125,11 @@ publications or open roles. Up to 6 sections of 12 entries; titles up to 40 char
 "language": { "default": "auto", "available": ["en", "tr"] }
 ```
 
-- `available` — languages the card supports. 31 are built in:
+- `available` — languages the card supports. 32 are built in:
   `en` English, `zh` Chinese (Simplified), `zh-hant` Chinese (Traditional), `hi` Hindi,
   `es` Spanish, `ar` Arabic, `fr` French, `bn` Bengali, `pt` Portuguese, `ru` Russian,
   `id` Indonesian, `ur` Urdu, `de` German, `ja` Japanese, `tr` Turkish, `vi` Vietnamese,
-  `ko` Korean, `fa` Persian, `it` Italian, `ms` Malay, `th` Thai, `sw` Swahili, `fil` Filipino,
+  `ko` Korean, `fa` Persian, `it` Italian, `ta` Tamil, `ms` Malay, `th` Thai, `sw` Swahili, `fil` Filipino,
   `pl` Polish, `uk` Ukrainian, `ro` Romanian, `nl` Dutch, `el` Greek, `hu` Hungarian,
   `cs` Czech, `he` Hebrew.
 - `default` — `"auto"` (detect) or a language code that is always used.
@@ -164,7 +164,7 @@ Arabic, Urdu, Persian and Hebrew are written right to left; custom languages can
 `"meta.dir": "rtl"` in their `strings`. Terminals that support bidirectional text (for
 example macOS Terminal and iTerm2) display these lines correctly; the web page sets the
 page direction automatically. Names in scripts without capital letters — Arabic,
-Devanagari, Chinese, Korean, Thai and others — are never letter-spaced, so their letters stay joined.
+Devanagari, Tamil, Chinese, Korean, Thai and others — are never letter-spaced, so their letters stay joined.
 
 ## Look
 

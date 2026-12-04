@@ -39,12 +39,13 @@ import el from './locales/el.js';
 import hu from './locales/hu.js';
 import cs from './locales/cs.js';
 import he from './locales/he.js';
+import ta from './locales/ta.js';
 
 // Chosen by two measures: how many people speak the language, and how many of them are developers
 // (the people who run npx). The order is the display order in pickers.
 const LOCALES = {
   en, zh, 'zh-hant': zhHant, hi, es, ar, fr, bn, pt, ru, id, ur, de, ja, tr,
-  vi, ko, fa, it, ms, th, sw, fil, pl, uk, ro, nl, el, hu, cs, he,
+  vi, ko, fa, it, ta, ms, th, sw, fil, pl, uk, ro, nl, el, hu, cs, he,
 };
 export const BUILT_IN_LANGUAGES = Object.keys(LOCALES);
 
