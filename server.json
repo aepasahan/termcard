@@ -1,9 +1,18 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.aepasahan/termcard",
   "title": "Termcard",
   "description": "Create terminal business cards (npx <name>) in a chat, or look up anyone's card.",
   "websiteUrl": "https://termcard.dev",
+  "icons": [
+    {
+      "src": "https://termcard.dev/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/aepasahan/termcard",
     "source": "github",
