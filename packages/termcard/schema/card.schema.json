@@ -384,6 +384,7 @@
           "examples": [
             "en",
             "zh",
+            "zh-hant",
             "hi",
             "es",
             "ar",
@@ -395,7 +396,23 @@
             "ur",
             "de",
             "ja",
-            "tr"
+            "tr",
+            "vi",
+            "ko",
+            "fa",
+            "it",
+            "ms",
+            "th",
+            "sw",
+            "fil",
+            "pl",
+            "uk",
+            "ro",
+            "nl",
+            "el",
+            "hu",
+            "cs",
+            "he"
           ]
         },
         {
@@ -413,6 +430,7 @@
                   "examples": [
                     "en",
                     "zh",
+                    "zh-hant",
                     "hi",
                     "es",
                     "ar",
@@ -424,7 +442,23 @@
                     "ur",
                     "de",
                     "ja",
-                    "tr"
+                    "tr",
+                    "vi",
+                    "ko",
+                    "fa",
+                    "it",
+                    "ms",
+                    "th",
+                    "sw",
+                    "fil",
+                    "pl",
+                    "uk",
+                    "ro",
+                    "nl",
+                    "el",
+                    "hu",
+                    "cs",
+                    "he"
                   ]
                 }
               ],
@@ -440,6 +474,7 @@
                 "examples": [
                   "en",
                   "zh",
+                  "zh-hant",
                   "hi",
                   "es",
                   "ar",
@@ -451,7 +486,23 @@
                   "ur",
                   "de",
                   "ja",
-                  "tr"
+                  "tr",
+                  "vi",
+                  "ko",
+                  "fa",
+                  "it",
+                  "ms",
+                  "th",
+                  "sw",
+                  "fil",
+                  "pl",
+                  "uk",
+                  "ro",
+                  "nl",
+                  "el",
+                  "hu",
+                  "cs",
+                  "he"
                 ]
               },
               "default": [

@@ -41,11 +41,11 @@ test('every built-in locale has exactly the same keys', async () => {
   for (const [i, table] of tables.entries()) assert.deepEqual(Object.keys(table).sort(), reference, BUILT_IN_LANGUAGES[i]);
 });
 
-test('fourteen built-in languages, with right-to-left scripts marked', async () => {
+test('thirty-one built-in languages, with right-to-left scripts marked', async () => {
   const { textDirection } = await import('../src/i18n/index.js');
-  assert.equal(BUILT_IN_LANGUAGES.length, 14);
-  for (const lang of ['ar', 'ur']) assert.equal(textDirection(lang), 'rtl');
-  for (const lang of ['en', 'zh', 'hi', 'ja', 'ru']) assert.equal(textDirection(lang), 'ltr');
+  assert.equal(BUILT_IN_LANGUAGES.length, 31);
+  for (const lang of ['ar', 'ur', 'fa', 'he']) assert.equal(textDirection(lang), 'rtl');
+  for (const lang of ['en', 'zh', 'zh-hant', 'hi', 'ja', 'ru', 'ko', 'th']) assert.equal(textDirection(lang), 'ltr');
   assert.equal(textDirection('he', {}), 'rtl', 'custom RTL languages work too');
   assert.equal(textDirection('xx', { xx: { 'meta.dir': 'rtl' } }), 'rtl');
 });
@@ -55,4 +55,16 @@ test('system locales map to the new languages', () => {
   assert.equal(detectLanguage(all, { env: { LANG: 'zh_CN.UTF-8' } }), 'zh');
   assert.equal(detectLanguage(all, { env: { LANG: 'ar_SA.UTF-8' } }), 'ar');
   assert.equal(detectLanguage(all, { env: { LANG: 'pt_BR.UTF-8' } }), 'pt');
+  assert.equal(detectLanguage(all, { env: { LANG: 'ko_KR.UTF-8' } }), 'ko');
+  assert.equal(detectLanguage(all, { env: { LANG: 'fa_IR.UTF-8' } }), 'fa');
+  assert.equal(detectLanguage(all, { env: { LANG: 'tl_PH.UTF-8' } }), 'fil', 'Tagalog systems get Filipino');
+});
+
+test('Traditional Chinese locales get Traditional Chinese, and fall back to Chinese', () => {
+  const all = { default: 'auto', available: BUILT_IN_LANGUAGES };
+  for (const LANG of ['zh_TW.UTF-8', 'zh_HK.UTF-8', 'zh-Hant-TW']) assert.equal(detectLanguage(all, { env: { LANG } }), 'zh-hant', LANG);
+  assert.equal(detectLanguage(all, { env: { LANG: 'zh_CN.UTF-8' } }), 'zh');
+  assert.equal(detectLanguage({ default: 'auto', available: ['en', 'zh'] }, { env: { LANG: 'zh_TW.UTF-8' } }), 'zh');
+  assert.equal(languageFromHeader('zh-TW,zh;q=0.9', BUILT_IN_LANGUAGES), 'zh-hant');
+  assert.equal(languageFromHeader('zh-TW,en;q=0.8', ['en', 'zh']), 'zh');
 });

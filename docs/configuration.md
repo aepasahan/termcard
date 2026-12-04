@@ -125,10 +125,13 @@ publications or open roles. Up to 6 sections of 12 entries; titles up to 40 char
 "language": { "default": "auto", "available": ["en", "tr"] }
 ```
 
-- `available` — languages the card supports. Built in:
-  `en` English, `zh` Chinese (Simplified), `hi` Hindi, `es` Spanish, `ar` Arabic, `fr` French,
-  `bn` Bengali, `pt` Portuguese, `ru` Russian, `id` Indonesian, `ur` Urdu, `de` German,
-  `ja` Japanese, `tr` Turkish.
+- `available` — languages the card supports. 31 are built in:
+  `en` English, `zh` Chinese (Simplified), `zh-hant` Chinese (Traditional), `hi` Hindi,
+  `es` Spanish, `ar` Arabic, `fr` French, `bn` Bengali, `pt` Portuguese, `ru` Russian,
+  `id` Indonesian, `ur` Urdu, `de` German, `ja` Japanese, `tr` Turkish, `vi` Vietnamese,
+  `ko` Korean, `fa` Persian, `it` Italian, `ms` Malay, `th` Thai, `sw` Swahili, `fil` Filipino,
+  `pl` Polish, `uk` Ukrainian, `ro` Romanian, `nl` Dutch, `el` Greek, `hu` Hungarian,
+  `cs` Czech, `he` Hebrew.
 - `default` — `"auto"` (detect) or a language code that is always used.
 
 `"language": "de"` is shorthand for a card that exists in German only.
@@ -136,6 +139,8 @@ publications or open roles. Up to 6 sections of 12 entries; titles up to 40 char
 With `"auto"`, the language is chosen from: the `--lang` flag, the
 `TERMCARD_LANG` environment variable, the system locale (`LC_ALL`,
 `LC_MESSAGES`, `LANG`, `LANGUAGE`, then the OS locale), and finally English.
+Taiwan, Hong Kong and Macau locales (`zh_TW` and others) get Traditional Chinese when the card
+has it, and Simplified Chinese otherwise.
 When more than one language is available, visitors can switch from the menu.
 
 ### Custom text and new languages
@@ -155,11 +160,11 @@ under `strings`; untranslated keys fall back to English.
 
 ### Right-to-left languages
 
-Arabic and Urdu are written right to left; custom languages can declare this with
+Arabic, Urdu, Persian and Hebrew are written right to left; custom languages can declare this with
 `"meta.dir": "rtl"` in their `strings`. Terminals that support bidirectional text (for
 example macOS Terminal and iTerm2) display these lines correctly; the web page sets the
 page direction automatically. Names in scripts without capital letters — Arabic,
-Devanagari, Chinese and others — are never letter-spaced, so their letters stay joined.
+Devanagari, Chinese, Korean, Thai and others — are never letter-spaced, so their letters stay joined.
 
 ## Look
 
