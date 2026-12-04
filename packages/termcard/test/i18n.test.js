@@ -41,11 +41,11 @@ test('every built-in locale has exactly the same keys', async () => {
   for (const [i, table] of tables.entries()) assert.deepEqual(Object.keys(table).sort(), reference, BUILT_IN_LANGUAGES[i]);
 });
 
-test('thirty-one built-in languages, with right-to-left scripts marked', async () => {
+test('thirty-two built-in languages, with right-to-left scripts marked', async () => {
   const { textDirection } = await import('../src/i18n/index.js');
-  assert.equal(BUILT_IN_LANGUAGES.length, 31);
+  assert.equal(BUILT_IN_LANGUAGES.length, 32);
   for (const lang of ['ar', 'ur', 'fa', 'he']) assert.equal(textDirection(lang), 'rtl');
-  for (const lang of ['en', 'zh', 'zh-hant', 'hi', 'ja', 'ru', 'ko', 'th']) assert.equal(textDirection(lang), 'ltr');
+  for (const lang of ['en', 'zh', 'zh-hant', 'hi', 'ja', 'ru', 'ko', 'th', 'ta']) assert.equal(textDirection(lang), 'ltr');
   assert.equal(textDirection('he', {}), 'rtl', 'custom RTL languages work too');
   assert.equal(textDirection('xx', { xx: { 'meta.dir': 'rtl' } }), 'rtl');
 });
@@ -57,6 +57,7 @@ test('system locales map to the new languages', () => {
   assert.equal(detectLanguage(all, { env: { LANG: 'pt_BR.UTF-8' } }), 'pt');
   assert.equal(detectLanguage(all, { env: { LANG: 'ko_KR.UTF-8' } }), 'ko');
   assert.equal(detectLanguage(all, { env: { LANG: 'fa_IR.UTF-8' } }), 'fa');
+  assert.equal(detectLanguage(all, { env: { LANG: 'ta_IN.UTF-8' } }), 'ta');
   assert.equal(detectLanguage(all, { env: { LANG: 'tl_PH.UTF-8' } }), 'fil', 'Tagalog systems get Filipino');
 });
 

@@ -45,7 +45,7 @@ npm create termcard@latest
 - **Save contact** — adds your vCard to their address book
 - **Visit your website and profiles** — LinkedIn, GitHub, X, Behance, Dribbble and more
 - **Copy your email or phone number** to the clipboard
-- **Switch language** — 31 languages, from English, Chinese and Hindi to Korean, Vietnamese and Arabic (right to left), detected automatically
+- **Switch language** — 32 languages, from English, Chinese and Hindi to Korean, Tamil and Arabic (right to left), detected automatically
 
 Flags such as `--lang tr`, `--card` (no menu) and `--vcard` work on every card.
 

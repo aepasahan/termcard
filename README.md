@@ -59,7 +59,7 @@ on [npm](https://www.npmjs.com) and publishes the card for you. Step by step: [H
 ## Features
 
 - **No code to fork or edit.** Your card is a single, validated JSON file ([schema](https://termcard.dev/schema.json)).
-- **[31 languages](docs/configuration.md#languages) built in** — the card opens in the visitor's language: the world's most spoken languages and those with the most developers, from Chinese, Hindi and Spanish to Korean, Vietnamese and Polish, right-to-left Arabic, Persian, Urdu and Hebrew included — and you can add your own.
+- **[32 languages](docs/configuration.md#languages) built in** — the card opens in the visitor's language: the world's most spoken languages and those with the most developers, from Chinese, Hindi and Spanish to Korean, Vietnamese, Tamil and Polish, right-to-left Arabic, Persian, Urdu and Hebrew included — and you can add your own.
 - **[Eight seasonal color themes](docs/configuration.md#theme)**, from *thaw* to *midwinter*, designed to look calm on both dark and light terminals.
 - **Three layouts, optional icons and a short description**; choose which details appear, in what order, or show only the menu.
 - **Cards for people and [organizations](https://termcard.dev/guides/company-cards).** Companies, studios and teams get a logo, address and hours, lists such as *Services* or *Open roles*, and a QR code that saves the contact.

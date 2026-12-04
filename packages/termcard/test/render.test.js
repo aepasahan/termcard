@@ -63,8 +63,8 @@ test('Greek names lose their accents in capitals', () => {
   assert.match(plain, /Γ Ι Ω Ρ Γ Ο Σ/);
 });
 
-test('Thai and Korean text keep the frame aligned', () => {
-  const plain = toPlain(layoutCard(make({ name: 'สมชาย ใจดี', title: 'นักพัฒนาซอฟต์แวร์', tagline: '김민준 · 개발자' }), 'en'));
+test('Thai, Korean and Tamil text keep the frame aligned', () => {
+  const plain = toPlain(layoutCard(make({ name: 'สมชาย ใจดี', title: 'นักพัฒนาซอฟต์แวร์', tagline: '김민준 · 개발자', description: 'மென்பொருள் உருவாக்குநர் · சென்னை' }), 'en'));
   assert.equal(new Set(widths(plain)).size, 1, plain);
 });
 

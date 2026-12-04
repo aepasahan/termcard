@@ -4,6 +4,16 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.12.0, create-termcard 1.12.0 — 2026-12-05
+
+### termcard
+- **Tamil (`ta`): 32 languages.** About 85 million speakers, and the language of Chennai and Coimbatore, two of
+  India's largest software hubs. Tamil writes few conjuncts, so it shows cleanly in terminals; its vowel signs
+  and pulli are measured correctly, so cards stay aligned.
+
+### create-termcard
+- The language step offers Tamil.
+
 ## termcard 1.11.0, create-termcard 1.11.0 — 2026-12-05
 
 ### termcard
