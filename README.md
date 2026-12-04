@@ -9,7 +9,7 @@
 
 **Your business card, in the terminal.**
 
-Created by [Ahmet Erkan Paşahan](https://aepasahan.dev)
+Created by [Ahmet Erkan Paşahan](https://github.com/aepasahan) · [termcard.dev](https://termcard.dev) · [Docs](https://termcard.dev/docs) · [Examples](https://termcard.dev/examples)
 
 [![npm](https://img.shields.io/npm/v/termcard?color=87afd7&label=npm)](https://www.npmjs.com/package/termcard)
 [![Tests](https://img.shields.io/github/actions/workflow/status/aepasahan/termcard/ci.yml?branch=main&label=tests)](https://github.com/aepasahan/termcard/actions/workflows/ci.yml)
@@ -28,7 +28,7 @@ Created by [Ahmet Erkan Paşahan](https://aepasahan.dev)
 ## What is it?
 
 Developers and designers spend their day in the terminal, so why not meet them there?
-Termcard turns a short description of who you are into a small interactive program that
+[Termcard](https://termcard.dev) turns a short description of who you are into a small interactive program that
 anyone can open with one command:
 
 ```bash
@@ -39,39 +39,39 @@ Your visitor sees a clean business card and a menu. With a few keystrokes they c
 you an email, save you to their contacts, open your website and profiles, or switch the
 card to their own language. Nothing to install, nothing to sign up for.
 
-Creating your own takes about two minutes and no code:
+Creating your own takes about two minutes and no code, in the [browser builder](https://termcard.dev/build) or the terminal:
 
 ```bash
 npm create termcard@latest
 ```
 
-A short wizard asks for your details, shows a live preview, checks that your name is free
-on npm and publishes the card for you.
+A short [wizard](packages/create-termcard) asks for your details, shows a live preview, checks that your name is free
+on [npm](https://www.npmjs.com) and publishes the card for you. Step by step: [How to make an npx business card](https://termcard.dev/guides/npx-business-card).
 
 ## What your visitors can do
 
 - **Get in touch** — opens a new email to you in their mail app
-- **Save contact** — adds your vCard to their address book
-- **Visit your website and profiles** — LinkedIn, GitHub, X, Behance, Dribbble and more
+- **Save contact** — adds your [vCard](https://en.wikipedia.org/wiki/VCard) to their address book, or scan a [QR code](https://termcard.dev/guides/qr-contact) with a phone
+- **Visit your website and profiles** — [LinkedIn](https://www.linkedin.com), [GitHub](https://github.com), [X](https://x.com), [Behance](https://www.behance.net), [Dribbble](https://dribbble.com) and more
 - **Copy your email or phone number** to the clipboard
 - **Switch language** — the card follows their system language and can be changed from the menu
 
 ## Features
 
-- **No code to fork or edit.** Your card is a single, validated JSON file.
-- **Fourteen languages built in** — the world's most spoken languages plus Turkish, German and French, including right-to-left Arabic and Urdu — and you can add your own.
-- **Eight seasonal color themes**, from *thaw* to *midwinter*, designed to look calm on both dark and light terminals.
+- **No code to fork or edit.** Your card is a single, validated JSON file ([schema](https://termcard.dev/schema.json)).
+- **[Fourteen languages](docs/configuration.md#languages) built in** — the world's most spoken languages plus Turkish, German and French, including right-to-left Arabic and Urdu — and you can add your own.
+- **[Eight seasonal color themes](docs/configuration.md#theme)**, from *thaw* to *midwinter*, designed to look calm on both dark and light terminals.
 - **Three layouts, optional icons and a short description**; choose which details appear, in what order, or show only the menu.
-- **Cards for people and organizations.** Companies, studios and teams get a logo, address and hours, lists such as *Services* or *Open roles*, and a QR code that saves the contact.
-- **Ready for AI assistants and agents.** A built-in MCP server lets any MCP-capable assistant read cards, save contacts and draft emails.
+- **Cards for people and [organizations](https://termcard.dev/guides/company-cards).** Companies, studios and teams get a logo, address and hours, lists such as *Services* or *Open roles*, and a QR code that saves the contact.
+- **Ready for AI assistants and agents.** A built-in [MCP server](docs/mcp.md) lets any MCP-capable assistant read cards, save contacts and draft emails.
 - **Updates reach everyone.** Cards depend on Termcard, so improvements arrive without republishing your card.
 - **Private and safe by design.** Zero dependencies, no tracking, and every value in a card is validated and sanitized before it reaches anyone's terminal.
 
 ## Ask your AI assistant
 
 Termcard speaks the [Model Context Protocol](https://modelcontextprotocol.io), so it works
-with any AI assistant or agent that supports MCP: Cursor, VS Code, Windsurf, Claude, ChatGPT,
-Gemini CLI and more. **Create your card just by chatting** (*"Create my terminal business
+with any AI assistant or agent that supports MCP: [Cursor](https://cursor.com), [VS Code](https://code.visualstudio.com), [Windsurf](https://windsurf.com), [Claude](https://claude.ai), [ChatGPT](https://chatgpt.com),
+[Gemini CLI](https://github.com/google-gemini/gemini-cli) and more ([guide](https://termcard.dev/guides/ai-assistants)). **Create your card just by chatting** (*"Create my terminal business
 card"*), or look up anyone's card by name, save them as a contact or draft an email.
 Nothing is ever published or sent on your behalf.
 
@@ -124,7 +124,7 @@ Termcard also ships a small tool for card owners. Visitors never see or need it.
 
 ## Requirements
 
-Node.js 18.18 or newer on macOS, Linux or Windows. Visitors need nothing but `npx`, which
+[Node.js](https://nodejs.org) 18.18 or newer on macOS, Linux or Windows. Visitors need nothing but `npx`, which
 comes with Node.js.
 
 ## Project
@@ -137,7 +137,7 @@ This repository contains two packages:
 | [`create-termcard`](packages/create-termcard) | The setup wizard behind `npm create termcard`. |
 
 Also here: [`plugin/`](plugin) (the Claude plugin) and [`remote/`](remote) (the hosted MCP server).
-The website, [termcard.dev](https://termcard.dev), has its own repository.
+The website, [termcard.dev](https://termcard.dev), has [its own repository](https://github.com/aepasahan/termcard.dev). Logos, screenshots and copy for press: [termcard/brand](https://github.com/termcard/brand).
 
 Termcard follows [Semantic Versioning](https://semver.org): a card config that works with 1.0
 keeps working in every 1.x release. See [CHANGELOG.md](CHANGELOG.md).
@@ -150,9 +150,11 @@ personal data is described in [PRIVACY.md](PRIVACY.md).
 
 <div align="center">
 
-Designed and built by **[Ahmet Erkan Paşahan](https://aepasahan.dev)** ·
-[LinkedIn](https://www.linkedin.com/in/aepasahan) · [GitHub](https://github.com/aepasahan) ·
+Designed and built by **[Ahmet Erkan Paşahan](https://github.com/aepasahan)** ·
+[aepasahan.dev](https://aepasahan.dev) · [LinkedIn](https://www.linkedin.com/in/aepasahan) · [X](https://x.com/aepasahan_dev) ·
 try it: `npx aepasahan`
+
+[X @termcard_dev](https://x.com/termcard_dev) · [LinkedIn](https://www.linkedin.com/company/termcard) · [Bluesky](https://bsky.app/profile/termcard.dev) · [hello@termcard.dev](mailto:hello@termcard.dev)
 
 Released under the [MIT License](LICENSE).
 
