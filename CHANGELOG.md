@@ -4,6 +4,16 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.10.2, create-termcard 1.10.2 — 2026-12-04
+
+### Both packages
+- **Easier to find on npm:** more keywords (`npx-card`, `digital-business-card`, `developer-business-card`, `qr-code`,
+  `contact-card`, `developer-tools`; `generator` and `mcp` for create-termcard). No change in behavior.
+
+### MCP Registry
+- The registry entry shows Termcard's icon (`server.json`, schema 2025-12-11), so directories that read the registry
+  show the current logo.
+
 ## termcard 1.10.1, create-termcard 1.10.1 — 2026-12-03
 
 ### termcard
