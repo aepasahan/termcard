@@ -4,6 +4,12 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.12.2, create-termcard 1.12.2 — 2026-12-05
+
+### Both packages
+- **Published without tokens:** releases now use npm trusted publishing from this repository's Release workflow,
+  with provenance, so no long-lived npm token exists that could be stolen. No change in behavior.
+
 ## termcard 1.12.1, create-termcard 1.12.1 — 2026-12-05
 
 ### Both packages
