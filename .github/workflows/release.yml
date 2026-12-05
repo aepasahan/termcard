@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # npm provenance: proves each release was built from this repository
+      id-token: write # trusted publishing (no token) and provenance: proves each release was built from this repository
     outputs:
       termcard: ${{ steps.publish.outputs.termcard }}
     steps:
@@ -26,13 +26,15 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
+      # Trusted publishing (OIDC, no token) needs npm 11.5 or newer. Each package has a trusted publisher on
+      # npmjs.com for this repository and workflow; no NPM_TOKEN is used.
+      - run: npm install -g npm@latest
       - run: npm install --no-audit --no-fund
       - run: npm run check
       # termcard first: create-termcard depends on it.
       - name: Publish
         id: publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           # Provenance requires a public repository.
           PROVENANCE: ${{ github.event.repository.private && '' || '--provenance' }}
         run: |
