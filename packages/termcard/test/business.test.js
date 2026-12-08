@@ -7,6 +7,8 @@ import { buildMenu } from '../src/tui/actions.js';
 import { relativeDate, jobColumns } from '../src/jobs.js';
 import { renderWebPage, structuredData } from '../src/build/web.js';
 import { createTermcardServer } from '../src/mcp/server.js';
+import { runInteractive } from '../src/tui/app.js';
+import { EventEmitter } from 'node:events';
 import { DEMO_CARD } from '../src/demo.js';
 import { displayWidth } from '../src/text.js';
 
@@ -149,7 +151,14 @@ test('open roles: an aligned list, a detail view and its actions', async () => {
   assert.equal(detail.kind, 'list', 'reuses the list view');
   assert.equal(detail.title, 'Senior Backend Engineer');
   assert.deepEqual(detail.text.slice(0, 2), ['Full-time · Berlin · Hybrid · Posted 2 days ago', '€85–105k']);
-  assert.ok(detail.text.includes('Apply: https://example.com/jobs/backend'));
+  assert.ok(detail.text.includes('Apply: example.com/jobs/backend'));
+  // Styled like the card: meta muted, salary accent, description and values in normal text.
+  assert.deepEqual(detail.segments.map((line) => line.map((seg) => seg.role)), [['muted'], ['accent'], ['text'], ['muted', 'text'], ['muted', 'text']]);
+  const html = toHtml(detail.segments);
+  assert.match(html, /<span class="muted">Full-time · Berlin · Hybrid · Posted 2 days ago<\/span>/);
+  assert.match(html, /<span class="accent">€85–105k<\/span>/);
+  assert.match(html, /<span class="muted">Apply: <\/span><a href="https:\/\/example.com\/jobs\/backend"[^>]*><span class="text">example.com\/jobs\/backend<\/span><\/a>/);
+  assert.doesNotMatch(toPlain(detail.segments), /\x1b/);
   assert.ok(detail.text.includes('Ask: jobs@example.com'));
   assert.deepEqual(detail.items.map((i) => i.label), ['Apply now', 'Email the hiring manager', 'Copy the link']);
   for (const item of detail.items) await item.run();
@@ -237,4 +246,50 @@ test('MCP: get_card and list_open_roles return the business fields', async () =>
   const preview = (await call('preview_card', { config: company })).structuredContent;
   assert.equal(preview.valid, true);
   assert.match(preview.preview, /Open roles \(3\)/);
+});
+
+/** Runs the interactive card with fake streams, presses keys and returns what was printed. */
+async function drive(config, keys = [], { depth = 0, columns = 100 } = {}) {
+  const stdout = Object.assign(new EventEmitter(), { isTTY: true, columns, rows: 60, output: '' });
+  stdout.write = (chunk) => ((stdout.output += chunk), true);
+  const stdin = Object.assign(new EventEmitter(), { isTTY: true, setRawMode() {}, resume() {}, pause() {} });
+  const done = runInteractive(config, { lang: 'en', depth, stdin, stdout });
+  const frames = [];
+  const tick = () => new Promise((r) => setTimeout(r, 5));
+  await tick();
+  frames.push(stdout.output);
+  for (const key of keys) {
+    stdin.emit('keypress', undefined, { name: key });
+    await tick();
+    frames.push(stdout.output);
+  }
+  stdin.emit('keypress', 'q', { name: 'q' });
+  await done;
+  return frames.map((f, i) => (i ? f.slice(frames[i - 1].length) : f));
+}
+
+test('the menu opens with the call to action selected', async () => {
+  const [first] = await drive(normalizeConfig(company));
+  assert.match(first, /\n {2}› » Book a demo\n/);
+  assert.match(first, /Pick a 20-minute slot with our team\./, 'its hint is shown');
+  const [plainCard] = await drive(normalizeConfig(read('examples/full.json')));
+  assert.match(plainCard, /\n {2}› /, 'other cards still open on their first entry');
+});
+
+test('the job detail view is styled like the card and wraps to its width', async () => {
+  const frames = await drive(normalizeConfig(company), ['down', 'down', 'down', 'down', 'return', 'return'], { depth: 256 });
+  const detail = frames.at(-1);
+  const line = (text) => detail.split('\n').find((l) => l.includes(text));
+  assert.doesNotMatch(line('Posted'), /\x1b\[1[;m]/, 'meta is not bold');
+  assert.doesNotMatch(line('Own the pipeline'), /\x1b\[1[;m]/, 'description is not bold');
+  assert.match(line('Apply:'), /example\.com\/jobs\/backend/);
+  assert.match(detail.split('\n').find((l) => /Back(\x1b\[0m)?$/.test(l)), /← /, 'Back has an icon like the other entries');
+  const plainFrames = await drive(normalizeConfig(company), ['down', 'down', 'down', 'down', 'return', 'return']);
+  const plainDetail = plainFrames.at(-1);
+  assert.doesNotMatch(plainDetail, /\x1b\[[\d;]*m/);
+  assert.match(plainDetail, /Full-time · Berlin · Hybrid · Posted /);
+  assert.match(plainDetail, /Apply: example\.com\/jobs\/backend/);
+  // The description wraps to the card's width, not past it.
+  const cardWidth = displayWidth(plainFrames[0].split('\n').find((l) => l.includes('╭')));
+  for (const l of plainDetail.split('\n').filter((x) => /pipeline|Rust|slow things/.test(x))) assert.ok(displayWidth(l) <= cardWidth, l);
 });

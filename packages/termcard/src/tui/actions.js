@@ -7,7 +7,7 @@
  * operating-system access is passed in as `sys` (see ../system.js).
  */
 
-import { localize, slugify } from '../text.js';
+import { localize, slugify, stripProtocol } from '../text.js';
 import { createVCard } from '../vcard.js';
 import { iconFor } from '../render/icons.js';
 import { encodeQr } from '../render/qr.js';
@@ -67,21 +67,26 @@ export function buildMenu(config, lang, t, sys = offline, { packageName, contact
       ? done(true, 'status.contact')
       : done(false, 'status.contactFailed', address);
 
-  // One open role: what it is, then how to apply.
+  // One open role: what it is, then how to apply. `text` is plain (one string per paragraph);
+  // `segments` is the same content as styled lines ({ text, role }, as in layoutCard) for renderers
+  // that can color it: the terminal wraps single-segment lines, toHtml() renders them as they are.
   const jobDetail = (job) => {
     const role = localizeJob(job, lang);
     const email = applyEmail(job, config);
     const meta = jobMeta(job, lang, t, now);
+    const link = job.url && stripProtocol(job.url);
+    const segments = [
+      ...(meta ? [[{ text: meta, role: 'muted' }]] : []),
+      ...(role.salary ? [[{ text: role.salary, role: 'accent' }]] : []),
+      ...(role.description ? [[{ text: role.description, role: 'text' }]] : []),
+      ...(link ? [[{ text: `${t('label.apply')}: `, role: 'muted' }, { text: link, role: 'text', href: job.url }]] : []),
+      ...(email ? [[{ text: `${t('label.ask')}: `, role: 'muted' }, { text: email, role: 'text', href: `mailto:${email}` }]] : []),
+    ];
     return {
       kind: 'list',
       title: role.title,
-      text: [
-        ...(meta ? [meta] : []),
-        ...(role.salary ? [role.salary] : []),
-        ...(role.description ? [role.description] : []),
-        ...(job.url ? [`${t('label.apply')}: ${job.url}`] : []),
-        ...(email ? [`${t('label.ask')}: ${email}`] : []),
-      ],
+      text: segments.map((line) => line.map((s) => s.text).join('')),
+      segments,
       items: [
         ...(job.url ? [{ icon: icon('link'), label: t('action.apply'), hint: t('hint.apply'), run: browse(job.url) }] : []),
         ...(email ? [{ icon: icon('email'), label: t('action.emailHiring'), hint: t('hint.emailHiring'), run: mail(email, role.title) }] : []),
