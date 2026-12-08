@@ -51,10 +51,42 @@ export function contactRows(config, t, iconSet = config.icons, lang = config.lan
   return config.card.fields.filter((f) => f !== 'location').map((f) => rows[f]).filter(Boolean);
 }
 
+/**
+ * Two blocks of lines next to each other, `gap` columns apart, or null when they don't fit in `width`.
+ * The left block is padded to its widest line so the right block lines up.
+ */
+function sideBySide(left, right, gap, width) {
+  const leftWidth = Math.max(0, ...left.map(widthOf));
+  const rightWidth = Math.max(0, ...right.map(widthOf));
+  if (leftWidth + gap + rightWidth > width) return null;
+  return Array.from({ length: Math.max(left.length, right.length) }, (_, i) => {
+    const l = left[i] ?? [];
+    const r = right[i] ?? [];
+    if (!r.length) return l;
+    return [...l, seg(' '.repeat(leftWidth - widthOf(l) + gap)), ...r];
+  });
+}
+
 /** Width that the description wraps to: the card's inner width, or a comfortable default. */
 const descriptionWidth = (card, box) => (typeof card.width === 'number' && box ? card.width - 2 - card.padding * 2 : 46);
 
-/** Options for `layoutCard`: { iconSet } overrides config.icons (the web page uses this). */
+/**
+ * The status line: the owner's own, or for an organization with open roles (and no "status": false)
+ * an automatic "We're hiring".
+ */
+export function statusLine(config, lang, t = createTranslator(lang, config.strings)) {
+  if (config.status) return localize(config.status, lang);
+  if (config.type === 'organization' && config.autoStatus !== false && config.jobs?.length) return t('label.hiring');
+  return '';
+}
+
+/** A department contact's value and link: its email, else its phone, else its web page. */
+export function departmentContact(contact) {
+  if (contact.email) return { value: contact.email, href: `mailto:${contact.email}` };
+  if (contact.phone) return { value: contact.phone, href: `tel:${contact.phone.replace(/[^\d+]/g, '')}` };
+  return { value: stripProtocol(contact.url), href: contact.url };
+}
+
 /** One-line header shown above the menu when the card itself is turned off. */
 export function layoutHeader(config, lang) {
   const text = (value) => localize(value, lang);
@@ -63,14 +95,25 @@ export function layoutHeader(config, lang) {
   const lines = [first];
   const role = roleLine(config, lang);
   if (role) lines.push([seg(role, 'muted')]);
-  if (config.status) lines.push([seg('● ', 'accent'), seg(text(config.status), 'text')]);
+  const status = statusLine(config, lang);
+  if (status) lines.push([seg('● ', 'accent'), seg(status, 'text')]);
   if (config.description) for (const line of wrap(text(config.description), 60)) lines.push([seg(line, 'muted')]);
   return lines.map((line) => [frame(INDENT), ...line]);
 }
 
-export function layoutCard(config, lang, { iconSet = config.icons } = {}) {
+/**
+ * Options: { iconSet } overrides config.icons (the web page uses this); { columns } is the terminal's
+ * width: a wide (company) card that would not fit falls back to a stacked layout.
+ */
+export function layoutCard(config, lang, { iconSet = config.icons, columns } = {}) {
   // With "card": false the card is still printed where no menu can be shown (pipes, --card).
-  const card = config.card.enabled ? config.card : { ...config.card, ...templates.minimal };
+  let card = config.card.enabled ? config.card : { ...config.card, ...templates.minimal };
+  // The company layout puts the logo beside the name and contacts in two columns, when it fits.
+  let wide = config.card.enabled && config.template === 'company';
+  if (wide && columns && typeof card.width === 'number' && columns < card.width + INDENT.length) {
+    wide = false;
+    card = { ...card, width: 'auto' };
+  }
   const t = createTranslator(lang, config.strings);
   const text = (value) => localize(value, lang);
   const relaxed = card.spacing === 'relaxed';
@@ -78,7 +121,7 @@ export function layoutCard(config, lang, { iconSet = config.icons } = {}) {
   // Content sections; blank lines are inserted between them.
   const sections = [];
   // `art` lets web output close the gaps between lines, as terminals do for block characters.
-  if (config.logo) sections.push(config.logo.map((line) => [{ ...seg(line, 'accent'), art: true }]));
+  const logo = config.logo ? config.logo.map((line) => [{ ...seg(line, 'accent'), art: true }]) : null;
   // A name is spelled the same in every language: if the card is in Turkish or Azerbaijani,
   // capitalize it with those rules everywhere (Elif → ELİF, not ELIF).
   const nameLocale = ['tr', 'az'].find((l) => config.language.available.includes(l)) ?? lang;
@@ -86,17 +129,27 @@ export function layoutCard(config, lang, { iconSet = config.icons } = {}) {
   const role = roleLine(config, lang);
   if (role) head.push([seg(role, 'muted')]);
   // What the owner is open to right now: a dot in the accent color, then the text.
-  if (config.status) head.push([seg('● ', 'accent'), seg(text(config.status), 'text')]);
+  const status = statusLine(config, lang, t);
+  if (status) head.push([seg('● ', 'accent'), seg(status, 'text')]);
 
   const brand = [];
   if (config.tagline) brand.push([seg(text(config.tagline), 'accent')]);
   if (card.accentRule && config.tagline) brand.push([seg('───', 'accent')]);
+  const about = [];
   if (config.description) {
-    for (const line of wrap(text(config.description), descriptionWidth(card, borders[card.border]))) brand.push([seg(line, 'muted')]);
+    for (const line of wrap(text(config.description), descriptionWidth(card, borders[card.border]))) about.push([seg(line, 'muted')]);
   }
 
-  if (relaxed) sections.push(head, brand);
-  else sections.push([...head, ...brand]);
+  // Company layout: the logo on the left; name, role, status and tagline on the right.
+  const usableWidth = typeof card.width === 'number' && borders[card.border] ? card.width - 2 - card.padding * 2 : Infinity;
+  const beside = wide && logo && sideBySide(logo, [...head, ...(brand.length ? [[], ...brand] : [])], 4, usableWidth);
+  if (beside) {
+    sections.push(beside, about);
+  } else {
+    if (logo) sections.push(logo);
+    if (relaxed) sections.push(head, [...brand, ...about]);
+    else sections.push([...head, ...brand, ...about]);
+  }
 
   const rows = contactRows(config, t, iconSet, lang);
   const labelWidth = Math.max(0, ...rows.map((r) => displayWidth(r.label))) + 2;
@@ -107,15 +160,32 @@ export function layoutCard(config, lang, { iconSet = config.icons } = {}) {
   // As wide as the other values already make the card, or the description width, if wider.
   const widest = Math.max(0, ...rows.filter((r) => !r.wrap).map((r) => displayWidth(r.value)));
   const valueWidth = Math.max(24, widest, descriptionWidth(card, borders[card.border]) - prefixWidth);
-  sections.push(
-    rows.flatMap((r) => {
-      const [first, ...rest] = r.wrap ? wrap(r.value, valueWidth) : [r.value];
-      return [
-        [...icon(r.icon), ...(card.labels ? [seg(r.label + ' '.repeat(labelWidth - displayWidth(r.label)), 'muted')] : []), seg(first, 'text', r.href)],
-        ...rest.map((line) => [seg(' '.repeat(prefixWidth)), seg(line, 'text')]),
-      ];
-    }),
-  );
+  const rowLines = rows.flatMap((r) => {
+    const [first, ...rest] = r.wrap ? wrap(r.value, valueWidth) : [r.value];
+    return [
+      [...icon(r.icon), ...(card.labels ? [seg(r.label + ' '.repeat(labelWidth - displayWidth(r.label)), 'muted')] : []), seg(first, 'text', r.href)],
+      ...rest.map((line) => [seg(' '.repeat(prefixWidth)), seg(line, 'text')]),
+    ];
+  });
+  // Contacts by department (Sales, Support, Press): beside the card's own contacts on a company card.
+  const departments = (config.contacts ?? []).map((contact) => ({ label: text(contact.label), ...departmentContact(contact) }));
+  const departmentWidth = Math.max(0, ...departments.map((d) => displayWidth(d.label))) + 2;
+  const departmentLines = departments.map((d) => [
+    seg(d.label + ' '.repeat(departmentWidth - displayWidth(d.label)), 'muted'),
+    seg(d.value, 'text', d.href),
+  ]);
+  const grid = wide && departmentLines.length && rowLines.length && sideBySide(rowLines, departmentLines, 4, usableWidth);
+  if (grid) sections.push(grid);
+  else sections.push(rowLines, departmentLines);
+
+  // "Trusted by  Globex · Initech": the organization's clients.
+  if (config.clients?.length) {
+    const label = t('label.trustedBy');
+    const room = Math.max(20, (Number.isFinite(usableWidth) ? usableWidth : 56) - displayWidth(label) - 2);
+    sections.push(
+      wrap(config.clients.join(' · '), room).map((line, i) => [seg(i ? ' '.repeat(displayWidth(label) + 2) : `${label}  `, 'faint'), seg(line, 'muted')]),
+    );
+  }
 
   const location =
     card.fields.includes('location') && config.location ? [...icon(iconFor(iconSet, 'location')), seg(text(config.location), 'muted')] : null;
@@ -136,13 +206,19 @@ export function layoutCard(config, lang, { iconSet = config.icons } = {}) {
   };
 
   if (!box) {
-    return content.map((l) => [frame(INDENT), ...(l.right ? place(l) : l.segments)]);
+    const band = card.band ? [[frame(INDENT), { ...seg('▀'.repeat(contentWidth), 'accent'), band: true }]] : [];
+    return [...band, ...content.map((l) => [frame(INDENT), ...(l.right ? place(l) : l.segments)])];
   }
 
   const row = (segments) => [frame(INDENT), frame(box.v, 'faint'), frame(' '.repeat(pad)), ...segments, frame(' '.repeat(pad)), frame(box.v, 'faint')];
   const blank = row([seg(' '.repeat(usable))]);
+  // A band in the accent color across the top of the card. `band` lets web output draw it with CSS.
+  const band = card.band
+    ? [[frame(INDENT), frame(box.v, 'faint'), frame('▀'.repeat(pad), 'accent'), { ...seg('▀'.repeat(usable), 'accent'), band: true }, frame('▀'.repeat(pad), 'accent'), frame(box.v, 'faint')]]
+    : [];
   return [
     [frame(INDENT), frame(box.tl + box.h.repeat(innerWidth) + box.tr, 'faint')],
+    ...band,
     ...(relaxed ? [blank] : []),
     ...content.map((l) => row(place(l))),
     ...(relaxed ? [blank] : []),

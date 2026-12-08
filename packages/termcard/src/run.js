@@ -73,7 +73,7 @@ export async function run(config, { argv = process.argv.slice(2), env = process.
   const interactive = hasMenu && !flags.card && stdin.isTTY && stdout.isTTY && typeof stdin.setRawMode === 'function';
   if (!interactive) {
     const credit = config.credit ? `${toAnsi([[{ text: `  ${CREDIT_TEXT}`, role: 'faint' }]], config.theme, depth)}\n\n` : '';
-    stdout.write(`\n${toAnsi(layoutCard(config, lang), config.theme, depth)}\n\n${credit}`);
+    stdout.write(`\n${toAnsi(layoutCard(config, lang, { columns: stdout.columns }), config.theme, depth)}\n\n${credit}`);
     return 0;
   }
   await runInteractive(config, { lang, depth, stdin, stdout, packageName, contactUrl });

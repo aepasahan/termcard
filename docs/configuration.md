@@ -40,7 +40,7 @@ The schema is generated from Termcard's own validation rules and also ships in t
 | `title`        | localized string   | Role, shown under the name. |
 | `tagline`      | localized string   | Company, handle or slogan, shown in the accent color. |
 | `description`  | localized string   | A few sentences about you, up to 280 characters. Wrapped to the card width. |
-| `status`       | localized string   | What you're open to right now, up to 60 characters: *Open to new projects*, *Hiring designers*, *Back in January*. Shown under your name with a dot in the accent color. |
+| `status`       | localized string   | What you're open to right now, up to 60 characters: *Open to new projects*, *Hiring designers*, *Back in January*. Shown under your name with a dot in the accent color. An organization with [open roles](#jobs) shows *We're hiring* unless this is set (`false` hides it). |
 | `organization` | string             | The company you work for. Shown after your title, as on a printed card (*Designer · Acme*), and saved in the vCard. |
 | `email`        | string             | Enables the *Get in touch* and *Copy email* actions. Characters that would change a `mailto:` link (`? & # % /`) are not allowed. |
 | `phone`        | string             | Digits, spaces and `+ ( ) - .` only. |
@@ -89,7 +89,135 @@ A card can introduce a company, studio, team or project instead of a person:
 - The web page from `termcard build` has no menu, so it shows all of an organization's fields
   unless `card.fields` is set.
 
-See [examples/organization.json](../examples/organization.json).
+See [examples/organization.json](../examples/organization.json), and
+[examples/company.json](../examples/company.json) for a card with every business field below.
+
+### `cta`
+
+```json
+"cta": { "label": "Book a demo", "url": "https://example.com/demo", "hint": "Pick a 20-minute slot." }
+```
+
+The one thing you want visitors to do. It is the first menu entry, marked with `»` (with
+`symbols` icons) and highlighted in the accent color, and opens `url` in the browser. `label`
+(up to 30 characters) and `hint` (up to 120, shown under the menu) can be localized. It is added
+to the front of a custom `menu.items` too; list `"cta"` to put it somewhere else. The web page
+shows it as a link under the card.
+
+### `contacts`
+
+```json
+"contacts": [
+  { "label": "Sales", "email": "sales@example.com" },
+  { "label": "Support", "phone": "+49 30 1234 5678" },
+  { "label": "Press", "url": "https://example.com/press" }
+]
+```
+
+Up to 4 contacts by department, each with a `label` (up to 20 characters, localizable) and an
+`email`, `phone` or `url`. The card shows them under its own contacts, or beside them in two
+columns with the `company` template; *Save contact* adds them to the vCard with their labels.
+
+### `clients`
+
+```json
+"clients": ["Globex", "Initech", "Umbrella"]
+```
+
+Up to 8 names (30 characters each) for a *Trusted by* line at the bottom of the card. Only list
+clients and partners you may name publicly.
+
+### `jobs`
+
+```json
+"jobs": [
+  {
+    "title": "Senior Backend Engineer",
+    "location": "Berlin",
+    "remote": "hybrid",
+    "type": "full-time",
+    "salary": "€85–105k",
+    "description": "Own the pipeline runtime: scheduling, retries and storage.",
+    "url": "https://example.com/jobs/backend",
+    "email": "jobs@example.com",
+    "posted": "2026-12-01"
+  },
+  "Design Intern"
+]
+```
+
+Up to 12 open roles. Only `title` is required (a plain string is just a title).
+
+| Key           | |
+| ------------- | --- |
+| `title`       | Up to 60 characters, localizable. |
+| `location`    | Up to 40 characters, localizable. |
+| `remote`      | `remote`, `hybrid` or `onsite`. |
+| `type`        | `full-time`, `part-time`, `contract` or `internship`. |
+| `salary`      | Free text, up to 30 characters: `€85–105k`, `$60/h`. |
+| `description` | Up to 400 characters, localizable. |
+| `url`         | The application page. |
+| `email`       | Where to ask about the role; defaults to the card's `email`. |
+| `posted`      | `YYYY-MM-DD`, shown as *Posted 2 days ago* in the visitor's language. |
+
+With open roles:
+
+- The menu gets *Open roles (n)*: a list with the title, location and salary in aligned columns.
+  Choosing a role shows its type, location, date, salary and description, with *Apply now*,
+  *Email the hiring manager* (subject: the role's title) and *Copy the link*. It is added to a
+  custom `menu.items` too, before the language picker.
+- An organization's card says **● We're hiring** under its name, unless you set your own
+  `status`. `"status": false` turns it off.
+- The web page from `termcard build` lists the roles and adds schema.org `JobPosting` data for
+  search engines, plus `Organization` data with the department contacts.
+- AI assistants find them with the `list_open_roles` tool ([MCP](mcp.md)).
+
+### A full organization card
+
+```json
+{
+  "type": "organization",
+  "template": "company",
+  "name": "Northwind Labs",
+  "logo": ["█▄  █ █   █", "█ ▀▄█ █ █ █", "█   █  ▀ ▀ "],
+  "title": "Developer tools for data teams",
+  "tagline": "Ship pipelines, not glue code.",
+  "email": "hello@example.com",
+  "phone": "+49 30 9876 5432",
+  "website": "https://example.com",
+  "cta": { "label": "Book a demo", "url": "https://example.com/demo" },
+  "contacts": [
+    { "label": "Sales", "email": "sales@example.com" },
+    { "label": "Support", "email": "support@example.com" }
+  ],
+  "clients": ["Globex", "Initech", "Umbrella", "Hooli"],
+  "jobs": [
+    { "title": "Senior Backend Engineer", "location": "Berlin", "remote": "hybrid", "type": "full-time",
+      "salary": "€85–105k", "url": "https://example.com/jobs/backend", "posted": "2026-12-01" }
+  ],
+  "theme": "thaw",
+  "icons": "symbols"
+}
+```
+
+```
+  ╭──────────────────────────────────────────────────────────────────╮
+  │▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀│
+  │                                                                  │
+  │   █▄  █ █   █    Northwind Labs                                  │
+  │   █ ▀▄█ █ █ █    Developer tools for data teams                  │
+  │   █   █  ▀ ▀     ● We're hiring                                  │
+  │                                                                  │
+  │                  Ship pipelines, not glue code.                  │
+  │                                                                  │
+  │   ⌂ Web    example.com          Sales    sales@example.com       │
+  │   ✉ Email  hello@example.com    Support  support@example.com     │
+  │   ☎ Phone  +49 30 9876 5432                                      │
+  │                                                                  │
+  │   Trusted by  Globex · Initech · Umbrella · Hooli                │
+  │                                                                  │
+  ╰──────────────────────────────────────────────────────────────────╯
+```
 
 ## Logo
 
@@ -175,6 +303,7 @@ Devanagari, Tamil, Chinese, Korean, Thai and others — are never letter-spaced,
 | `classic` | Default. Letter-spaced name on two lines, generous spacing, location on the right. |
 | `compact` | Name on one line, tighter spacing. Good for long names. |
 | `minimal` | No frame and no labels. |
+| `company` | For organizations: a wide card (66 columns inside the frame) with a band in the accent color, the logo on the left and the name, role, status and tagline on the right, and department contacts in two columns. On a terminal narrower than the card it falls back to the stacked layout. |
 
 ### `theme`
 
@@ -248,6 +377,7 @@ Otherwise, every option below overrides the template's value.
 | `splitName`     | boolean | Last name on its own line. |
 | `spacing`       | `relaxed` `compact` | |
 | `accentRule`    | boolean | Short accent line under the tagline (shown only when there is a tagline). |
+| `band`          | boolean | A band in the accent color across the top of the card (on in `company`). |
 | `labels`        | boolean | Show `Email`, `GitHub` … before values. |
 | `locationAlign` | `left` `right` | |
 | `padding`       | 0–8 | Spaces inside the frame. |
@@ -267,6 +397,7 @@ menu. Set `"menu": false` to always print the card only.
 
 | Item          | Action |
 | ------------- | ------ |
+| `cta`         | The call to action (see [`cta`](#cta)): first, highlighted. |
 | `contact`     | Opens a new email draft. |
 | `save`        | Opens the contact card (vCard) in the address book. |
 | `website`     | Opens the website. |
@@ -275,6 +406,7 @@ menu. Set `"menu": false` to always print the card only.
 | `copy-email`  | Copies the email address. |
 | `copy-phone`  | Copies the phone number. |
 | `sections`    | One entry per section, each opening its list. |
+| `jobs`        | *Open roles (n)*: the [open roles](#jobs) and how to apply. |
 | `qr`          | QR codes to scan with a phone: one saves the contact, one opens the website; the visitor picks. A published card's contact code opens its page on termcard.dev (`termcard.dev/c/<name>`) with an *Add to contacts* button, so it stays as small as the website code; a card without an npm name puts the vCard in the code (shortened to name, phone, email and website when it is too long). In the default menu. |
 | `address`     | Shows the address (or the location) and the opening hours, with *Open in maps* (Google Maps, in the browser) and *Copy address*. Default for organizations. |
 | `language`    | Language picker (only with 2+ languages). |

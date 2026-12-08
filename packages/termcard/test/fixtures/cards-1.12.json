@@ -1,0 +1,82 @@
+{
+ "full:en": {
+  "card": "  ╭──────────────────────────────────────────────────────╮\n  │                                                      │\n  │    J A N E                                           │\n  │    D O E                                             │\n  │    Product Designer · Studio                         │\n  │                                                      │\n  │    @studio                                           │\n  │    ───                                               │\n  │    Design systems and calm interfaces for teams      │\n  │    that care about craft.                            │\n  │                                                      │\n  │    ⌂ Web       jane.example.com                      │\n  │    ✉ Email     jane@example.com                      │\n  │    ↗ LinkedIn  linkedin.com/in/janedoe               │\n  │    ↗ GitHub    github.com/janedoe                    │\n  │    ↗ Dribbble  dribbble.com/janedoe                  │\n  │                                                      │\n  │                                ◎ Berlin · Germany    │\n  │                                                      │\n  ╰──────────────────────────────────────────────────────╯",
+  "html": "\n<span class=\"name\">J A N E</span>\n<span class=\"name\">D O E</span>\n<span class=\"muted\">Product Designer · Studio</span>\n\n<span class=\"accent\">@studio</span>\n<span class=\"accent\">───</span>\n<span class=\"muted\">Design systems and calm interfaces for teams</span>\n<span class=\"muted\">that care about craft.</span>\n\n<span class=\"accent\">⌂ </span><span class=\"muted\">Web       </span><a href=\"https://jane.example.com/\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">jane.example.com</span></a>\n<span class=\"accent\">✉ </span><span class=\"muted\">Email     </span><a href=\"mailto:jane@example.com\"><span class=\"text\">jane@example.com</span></a>\n<span class=\"accent\">↗ </span><span class=\"muted\">LinkedIn  </span><a href=\"https://www.linkedin.com/in/janedoe\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">linkedin.com/in/janedoe</span></a>\n<span class=\"accent\">↗ </span><span class=\"muted\">GitHub    </span><a href=\"https://github.com/janedoe\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">github.com/janedoe</span></a>\n<span class=\"accent\">↗ </span><span class=\"muted\">Dribbble  </span><a href=\"https://dribbble.com/janedoe\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">dribbble.com/janedoe</span></a>\n\n                            <span class=\"accent\">◎ </span><span class=\"muted\">Berlin · Germany</span>\n",
+  "menu": [
+   "contact|✉|Start a project",
+   "custom:https://cal.com/janedoe|↗|Book a call",
+   "save|+|Save contact",
+   "website|⌂|Visit website",
+   "links|↗|Profiles and links",
+   "copy-email|✉|Copy email address",
+   "language|⇄|Language",
+   "exit|×|Exit"
+  ]
+ },
+ "full:tr": {
+  "card": "  ╭──────────────────────────────────────────────────────╮\n  │                                                      │\n  │    J A N E                                           │\n  │    D O E                                             │\n  │    Ürün Tasarımcısı · Studio                         │\n  │                                                      │\n  │    @studio                                           │\n  │    ───                                               │\n  │    Özene önem veren ekipler için tasarım             │\n  │    sistemleri ve sade arayüzler.                     │\n  │                                                      │\n  │    ⌂ Web       jane.example.com                      │\n  │    ✉ E-posta   jane@example.com                      │\n  │    ↗ LinkedIn  linkedin.com/in/janedoe               │\n  │    ↗ GitHub    github.com/janedoe                    │\n  │    ↗ Dribbble  dribbble.com/janedoe                  │\n  │                                                      │\n  │                                ◎ Berlin · Almanya    │\n  │                                                      │\n  ╰──────────────────────────────────────────────────────╯",
+  "html": "\n<span class=\"name\">J A N E</span>\n<span class=\"name\">D O E</span>\n<span class=\"muted\">Ürün Tasarımcısı · Studio</span>\n\n<span class=\"accent\">@studio</span>\n<span class=\"accent\">───</span>\n<span class=\"muted\">Özene önem veren ekipler için tasarım</span>\n<span class=\"muted\">sistemleri ve sade arayüzler.</span>\n\n<span class=\"accent\">⌂ </span><span class=\"muted\">Web       </span><a href=\"https://jane.example.com/\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">jane.example.com</span></a>\n<span class=\"accent\">✉ </span><span class=\"muted\">E-posta   </span><a href=\"mailto:jane@example.com\"><span class=\"text\">jane@example.com</span></a>\n<span class=\"accent\">↗ </span><span class=\"muted\">LinkedIn  </span><a href=\"https://www.linkedin.com/in/janedoe\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">linkedin.com/in/janedoe</span></a>\n<span class=\"accent\">↗ </span><span class=\"muted\">GitHub    </span><a href=\"https://github.com/janedoe\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">github.com/janedoe</span></a>\n<span class=\"accent\">↗ </span><span class=\"muted\">Dribbble  </span><a href=\"https://dribbble.com/janedoe\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">dribbble.com/janedoe</span></a>\n\n                            <span class=\"accent\">◎ </span><span class=\"muted\">Berlin · Almanya</span>\n",
+  "menu": [
+   "contact|✉|Proje başlat",
+   "custom:https://cal.com/janedoe|↗|Görüşme planla",
+   "save|+|Rehbere ekle",
+   "website|⌂|Web sitesini ziyaret et",
+   "links|↗|Profiller ve bağlantılar",
+   "copy-email|✉|E-posta adresini kopyala",
+   "language|⇄|Dil",
+   "exit|×|Çıkış"
+  ]
+ },
+ "minimal:en": {
+  "card": "  ╭──────────────────────────────────────────────────────╮\n  │                                                      │\n  │    J A N E                                           │\n  │    D O E                                             │\n  │                                                      │\n  │    Email   jane@example.com                          │\n  │    GitHub  github.com/janedoe                        │\n  │                                                      │\n  ╰──────────────────────────────────────────────────────╯",
+  "html": "\n<span class=\"name\">J A N E</span>\n<span class=\"name\">D O E</span>\n\n<span class=\"muted\">Email   </span><a href=\"mailto:jane@example.com\"><span class=\"text\">jane@example.com</span></a>\n<span class=\"muted\">GitHub  </span><a href=\"https://github.com/janedoe\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">github.com/janedoe</span></a>\n",
+  "menu": [
+   "contact||Get in touch",
+   "save||Save contact",
+   "qr||Show QR code",
+   "link:github||View GitHub profile",
+   "exit||Exit"
+  ]
+ },
+ "organization:en": {
+  "card": "  ╭──────────────────────────────────────────────────────╮\n  │                                                      │\n  │      ▲                                               │\n  │     ▲ ▲                                              │\n  │    ▲ ▲ ▲                                             │\n  │                                                      │\n  │    Acme Labs                                         │\n  │    Product studio                                    │\n  │                                                      │\n  │    @acmelabs                                         │\n  │    ───                                               │\n  │    We design and build calm software for small       │\n  │    teams.                                            │\n  │                                                      │\n  │    ⌂ Web    example.com                              │\n  │    ✉ Email  hello@example.com                        │\n  │    ☎ Phone  +49 30 1234 5678                         │\n  │                                                      │\n  ╰──────────────────────────────────────────────────────╯",
+  "html": "\n<span class=\"accent art\">  ▲</span>\n<span class=\"accent art\"> ▲ ▲</span>\n<span class=\"accent art\">▲ ▲ ▲</span>\n\n<span class=\"name\">Acme Labs</span>\n<span class=\"muted\">Product studio</span>\n\n<span class=\"accent\">@acmelabs</span>\n<span class=\"accent\">───</span>\n<span class=\"muted\">We design and build calm software for small</span>\n<span class=\"muted\">teams.</span>\n\n<span class=\"accent\">⌂ </span><span class=\"muted\">Web    </span><a href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">example.com</span></a>\n<span class=\"accent\">✉ </span><span class=\"muted\">Email  </span><a href=\"mailto:hello@example.com\"><span class=\"text\">hello@example.com</span></a>\n<span class=\"accent\">☎ </span><span class=\"muted\">Phone  </span><a href=\"tel:+493012345678\"><span class=\"text\">+49 30 1234 5678</span></a>\n",
+  "menu": [
+   "contact|✉|Get in touch",
+   "save|+|Save contact",
+   "qr|▦|Show QR code",
+   "section:0|≡|Services",
+   "section:1|★|Open roles",
+   "address|◇|Address and hours",
+   "link:github|↗|View GitHub profile",
+   "language|⇄|Language",
+   "exit|×|Exit"
+  ]
+ },
+ "organization:tr": {
+  "card": "  ╭──────────────────────────────────────────────────────╮\n  │                                                      │\n  │      ▲                                               │\n  │     ▲ ▲                                              │\n  │    ▲ ▲ ▲                                             │\n  │                                                      │\n  │    Acme Labs                                         │\n  │    Ürün stüdyosu                                     │\n  │                                                      │\n  │    @acmelabs                                         │\n  │    ───                                               │\n  │    Küçük ekipler için sakin yazılımlar tasarlıyor    │\n  │    ve geliştiriyoruz.                                │\n  │                                                      │\n  │    ⌂ Web      example.com                            │\n  │    ✉ E-posta  hello@example.com                      │\n  │    ☎ Telefon  +49 30 1234 5678                       │\n  │                                                      │\n  ╰──────────────────────────────────────────────────────╯",
+  "html": "\n<span class=\"accent art\">  ▲</span>\n<span class=\"accent art\"> ▲ ▲</span>\n<span class=\"accent art\">▲ ▲ ▲</span>\n\n<span class=\"name\">Acme Labs</span>\n<span class=\"muted\">Ürün stüdyosu</span>\n\n<span class=\"accent\">@acmelabs</span>\n<span class=\"accent\">───</span>\n<span class=\"muted\">Küçük ekipler için sakin yazılımlar tasarlıyor</span>\n<span class=\"muted\">ve geliştiriyoruz.</span>\n\n<span class=\"accent\">⌂ </span><span class=\"muted\">Web      </span><a href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">example.com</span></a>\n<span class=\"accent\">✉ </span><span class=\"muted\">E-posta  </span><a href=\"mailto:hello@example.com\"><span class=\"text\">hello@example.com</span></a>\n<span class=\"accent\">☎ </span><span class=\"muted\">Telefon  </span><a href=\"tel:+493012345678\"><span class=\"text\">+49 30 1234 5678</span></a>\n",
+  "menu": [
+   "contact|✉|İletişime geç",
+   "save|+|Rehbere ekle",
+   "qr|▦|QR kodu göster",
+   "section:0|≡|Hizmetler",
+   "section:1|★|Açık pozisyonlar",
+   "address|◇|Adres ve çalışma saatleri",
+   "link:github|↗|GitHub profilini görüntüle",
+   "language|⇄|Dil",
+   "exit|×|Çıkış"
+  ]
+ },
+ "demo:en": {
+  "card": "  ╭──────────────────────────────────────────────────────╮\n  │                                                      │\n  │    J O H N                                           │\n  │    D O E                                             │\n  │    Product designer · Acme Studio                    │\n  │    ● Open to new projects                            │\n  │                                                      │\n  │    Calm software, clear systems                      │\n  │    ───                                               │\n  │                                                      │\n  │    ⌂ Web    example.com                              │\n  │    ✉ Email  john@example.com                         │\n  │                                                      │\n  │                        ◎ New York · United States    │\n  │                                                      │\n  ╰──────────────────────────────────────────────────────╯",
+  "html": "\n<span class=\"name\">J O H N</span>\n<span class=\"name\">D O E</span>\n<span class=\"muted\">Product designer · Acme Studio</span>\n<span class=\"accent\">● </span><span class=\"text\">Open to new projects</span>\n\n<span class=\"accent\">Calm software, clear systems</span>\n<span class=\"accent\">───</span>\n\n<span class=\"accent\">⌂ </span><span class=\"muted\">Web    </span><a href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"text\">example.com</span></a>\n<span class=\"accent\">✉ </span><span class=\"muted\">Email  </span><a href=\"mailto:john@example.com\"><span class=\"text\">john@example.com</span></a>\n\n                    <span class=\"accent\">◎ </span><span class=\"muted\">New York · United States</span>\n",
+  "menu": [
+   "contact|✉|Get in touch",
+   "save|+|Save contact",
+   "qr|▦|Show QR code",
+   "language|⇄|Language",
+   "exit|×|Exit"
+  ]
+ }
+}

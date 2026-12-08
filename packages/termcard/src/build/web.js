@@ -6,6 +6,7 @@ import { webIconSet } from '../render/icons.js';
 import { toHtml, escapeHtml } from '../render/format.js';
 import { createTranslator, languageName, textDirection } from '../i18n/index.js';
 import { localize } from '../text.js';
+import { applyEmail, jobMeta, localizeJob } from '../jobs.js';
 
 /** The card's sections as HTML lists. Every value is escaped; URLs were validated as http(s). */
 function sectionsHtml(config, lang) {
@@ -24,6 +25,72 @@ function sectionsHtml(config, lang) {
     .join('');
 }
 
+/** The call to action and the open roles: a web page has no menu, so they are shown below the card. */
+function businessHtml(config, lang, t) {
+  const link = (url, label) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(label)}</span></a>`;
+  const parts = [];
+  if (config.cta) parts.push(`<p class="cta accent">» ${link(config.cta.url, localize(config.cta.label, lang))}</p>`);
+  if (config.jobs?.length) {
+    const items = config.jobs.map((job) => {
+      const role = localizeJob(job, lang);
+      const email = applyEmail(job, config);
+      const how = [job.url && link(job.url, t('action.apply')), email && link(`mailto:${email}?subject=${encodeURIComponent(role.title)}`, email)].filter(Boolean);
+      return `<li><span class="text">${escapeHtml(role.title)}</span>${role.salary ? `<span class="muted"> · ${escapeHtml(role.salary)}</span>` : ''}`
+        + `<br><span class="faint">${escapeHtml(jobMeta(job, lang, t, undefined, { absolute: true }))}</span>`
+        + (role.description ? `<br><span class="muted">${escapeHtml(role.description)}</span>` : '')
+        + (how.length ? `<br>${how.join('<span class="faint"> · </span>')}` : '')
+        + '</li>';
+    });
+    parts.push(`<section><h2 class="accent">${escapeHtml(t('action.jobs'))} (${config.jobs.length})</h2><ul class="jobs">${items.join('')}</ul></section>`);
+  }
+  return parts.join('');
+}
+
+const EMPLOYMENT_TYPES = { 'full-time': 'FULL_TIME', 'part-time': 'PART_TIME', contract: 'CONTRACTOR', internship: 'INTERN' };
+
+/**
+ * schema.org data for search engines: the Organization (with its department contacts) and a
+ * JobPosting for each open role. Only organizations get it; a person's page is unchanged.
+ */
+export function structuredData(config, lang) {
+  if (config.type !== 'organization') return [];
+  const organization = {
+    '@type': 'Organization',
+    name: config.name,
+    ...(config.website && { url: config.website }),
+    ...(config.description && { description: localize(config.description, lang) }),
+    ...(config.email && { email: config.email }),
+    ...(config.phone && { telephone: config.phone }),
+    ...(config.links.length && { sameAs: config.links.map((l) => l.url) }),
+    ...(config.contacts?.length && {
+      contactPoint: config.contacts.map((c) => ({
+        '@type': 'ContactPoint',
+        contactType: localize(c.label, lang),
+        ...(c.email && { email: c.email }),
+        ...(c.phone && { telephone: c.phone }),
+        ...(c.url && { url: c.url }),
+      })),
+    }),
+  };
+  const jobs = (config.jobs ?? []).map((job) => {
+    const role = localizeJob(job, lang);
+    const remote = job.remote === 'remote';
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'JobPosting',
+      title: role.title,
+      description: role.description || role.title,
+      ...(job.posted && { datePosted: job.posted }),
+      ...(job.type && { employmentType: EMPLOYMENT_TYPES[job.type] }),
+      hiringOrganization: { '@type': 'Organization', name: config.name, ...(config.website && { sameAs: config.website }) },
+      ...(role.location && { jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: role.location } } }),
+      ...(remote && { jobLocationType: 'TELECOMMUTE' }),
+      ...(job.url && { url: job.url }),
+    };
+  });
+  return [{ '@context': 'https://schema.org', ...organization }, ...jobs].map((item) => JSON.parse(JSON.stringify(item)));
+}
+
 export function renderWebPage(config, { command }) {
   // A web page has no menu: an organization's page shows everything its menu would, unless the
   // owner chose the card's fields.
@@ -34,12 +101,15 @@ export function renderWebPage(config, { command }) {
   const data = Object.fromEntries(
     langs.map((lang) => {
       const t = createTranslator(lang, config.strings);
-      return [lang, { card: toHtml(layoutCard(config, lang, { iconSet: webIconSet(config.icons) })), sections: sectionsHtml(config, lang), save: t('action.save'), vcf: `contact.${lang}.vcf`, dir: textDirection(lang, config.strings) }];
+      return [lang, { card: toHtml(layoutCard(config, lang, { iconSet: webIconSet(config.icons) })), sections: businessHtml(config, lang, t) + sectionsHtml(config, lang), save: t('action.save'), vcf: `contact.${lang}.vcf`, dir: textDirection(lang, config.strings) }];
     }),
   );
   const description = [config.name, localize(config.title, fallback), localize(config.tagline, fallback)].filter(Boolean).join(' — ');
   // JSON embedded in <script> must not be able to close the tag.
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
+  const ld = structuredData(config, fallback)
+    .map((item) => `\n<script type="application/ld+json">${JSON.stringify(item).replace(/</g, '\\u003c')}</script>`)
+    .join('');
 
   return `<!doctype html>
 <html lang="${fallback}">
@@ -52,7 +122,7 @@ export function renderWebPage(config, { command }) {
 <meta name="description" content="${escapeHtml(description)}">
 <meta property="og:title" content="${escapeHtml(config.name)}">
 <meta property="og:description" content="${escapeHtml(description)}">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark">${ld}
 <style>
 :root{--bg:#0e0e0e;--window:#161616;--line:#262626;--text:${theme.text === 'default' ? '#eeeeee' : theme.text};--muted:${theme.muted};--faint:${theme.faint};--accent:${theme.accent};--card-bg:${theme.background === 'default' ? 'transparent' : Array.isArray(theme.background) ? `linear-gradient(90deg,${theme.background.join(',')})` : theme.background}}
 *{box-sizing:border-box}
@@ -71,6 +141,7 @@ a:hover span{text-decoration:underline;text-underline-offset:3px}
 .name{color:var(--text);font-weight:700}.text{color:var(--text)}.muted{color:var(--muted)}.faint{color:var(--faint)}.accent{color:var(--accent)}
 .art{display:inline-block;transform:scaleY(1.1);-webkit-text-stroke:.05em currentColor}
 .sections{padding:0 20px;max-width:64ch}.sections:empty{display:none}.sections section{margin:0 0 18px}.sections h2{font-size:1em;margin:0 0 6px}.sections ul{margin:0;padding-left:1.2em}.sections li{margin:2px 0}
+.sections .jobs li{margin:0 0 10px}.cta{margin:0 0 18px}
 .credit{margin:0;padding:0 20px 16px;font-size:12px}.credit a{color:var(--faint);text-decoration:none}.credit a:hover{color:var(--accent)}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:0 20px 20px}
 .cmd{display:flex;align-items:center;gap:10px}

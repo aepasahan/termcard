@@ -15,6 +15,7 @@ export const templates = {
     locationAlign: 'right',
     padding: 4,
     width: 56,
+    band: false,
   },
   // Denser layout for longer names or smaller terminals.
   compact: {
@@ -27,6 +28,7 @@ export const templates = {
     locationAlign: 'left',
     padding: 2,
     width: 'auto',
+    band: false,
   },
   // No frame, no labels — just the essentials.
   minimal: {
@@ -39,6 +41,21 @@ export const templates = {
     locationAlign: 'left',
     padding: 0,
     width: 'auto',
+    band: false,
+  },
+  // Organizations: a wide card with a band in the accent color, the text logo beside the name, and
+  // contacts by department in two columns. On a narrower terminal it falls back to a stacked layout.
+  company: {
+    border: 'rounded',
+    nameStyle: 'plain',
+    splitName: false,
+    spacing: 'relaxed',
+    accentRule: false,
+    labels: true,
+    locationAlign: 'right',
+    padding: 3,
+    width: 68,
+    band: true,
   },
 };
 
@@ -56,13 +73,14 @@ export const CARD_OPTIONS = {
  * A person's menu does what the card cannot: the card already shows the website and email as links,
  * so the menu offers to write, save the contact, scan it as a QR code and open the profiles.
  */
-export const DEFAULT_MENU = ['contact', 'save', 'qr', 'links', 'sections', 'language', 'exit'];
+export const DEFAULT_MENU = ['cta', 'contact', 'save', 'qr', 'links', 'jobs', 'sections', 'language', 'exit'];
 /**
  * Organizations lead with how to reach them and what they offer. The menu does what the card
  * cannot: the card already shows the website, email and phone (as links), so they are not repeated.
  */
-export const ORGANIZATION_MENU = ['contact', 'save', 'qr', 'sections', 'address', 'links', 'language', 'exit'];
-export const MENU_ACTIONS = ['contact', 'save', 'qr', 'website', 'links', 'sections', 'address', 'copy-email', 'copy-phone', 'language', 'exit'];
+// "cta" (the call to action) and "jobs" (open roles) only appear when the card has them.
+export const ORGANIZATION_MENU = ['cta', 'contact', 'save', 'qr', 'jobs', 'sections', 'address', 'links', 'language', 'exit'];
+export const MENU_ACTIONS = ['cta', 'contact', 'save', 'qr', 'website', 'links', 'jobs', 'sections', 'address', 'copy-email', 'copy-phone', 'language', 'exit'];
 /** How profile links appear in the menu: one entry each, or one entry that opens the list. */
 // auto (people's default): one entry each for one or two profiles, one list entry from three.
 export const LINK_DISPLAY = ['auto', 'inline', 'list'];

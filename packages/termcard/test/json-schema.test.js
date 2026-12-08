@@ -20,7 +20,7 @@ test('the schema covers exactly the options the validator accepts', () => {
 });
 
 test('example configs are valid against the schema', () => {
-  for (const path of ['examples/full.json', 'examples/minimal.json']) {
+  for (const path of ['examples/full.json', 'examples/minimal.json', 'examples/organization.json', 'examples/company.json']) {
     assert.ok(validate(read(path)), `${path}: ${JSON.stringify(validate.errors)}`);
   }
   assert.ok(validate({ $schema: 'https://termcard.dev/schema.json', name: 'A', language: 'de', card: false, menu: { items: ['link:github', 'exit'] } }));

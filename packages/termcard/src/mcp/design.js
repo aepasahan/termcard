@@ -5,7 +5,7 @@
  * create_card_project (./project.js). Publishing is never done here.
  */
 
-import { normalizeConfig, ConfigError, DESCRIPTION_LIMIT, ICON_SETS, TEXT_LIMIT } from '../config/schema.js';
+import { normalizeConfig, ConfigError, DESCRIPTION_LIMIT, ICON_SETS, TEXT_LIMIT, BUSINESS_LIMITS, JOB_REMOTE, JOB_TYPES } from '../config/schema.js';
 import { templates, DEFAULT_TEMPLATE, MENU_ACTIONS, DEFAULT_MENU } from '../config/templates.js';
 import { themes, THEME_DESCRIPTIONS, DEFAULT_THEME } from '../config/themes.js';
 import { BUILT_IN_LANGUAGES, createTranslator, languageName, textDirection } from '../i18n/index.js';
@@ -34,6 +34,10 @@ const OPTIONS = {
     sections: 'Lists the menu opens, e.g. Products, Projects, Talks, Open roles: [{ "title", "items": [{ "label", "description"?, "url"? }] }]. Up to 6 sections of 12 entries. Localizable.',
     logo: 'Optional small text art at the top of the card: up to 8 lines, 40 columns. Array of lines.',
     address: 'Street address, mostly for organizations (max 120 characters). Localizable. Goes into the vCard; organizations show it, with their hours and location, from the menu ("Address and hours", with a maps link); their card shows only website, email and phone.',
+    cta: `Organizations: the one thing visitors should do, { "label", "url", "hint"? } (label max ${BUSINESS_LIMITS.ctaLabel} characters), e.g. "Book a demo". Shown first in the menu, highlighted. Localizable.`,
+    contacts: `Organizations: up to ${BUSINESS_LIMITS.contacts} contacts by department, [{ "label": "Sales", "email"?, "phone"?, "url"? }]. Shown on the card (two columns with the "company" template) and saved in the vCard.`,
+    clients: `Organizations: up to ${BUSINESS_LIMITS.clients} client or partner names for a "Trusted by" line. Only list clients the user may name publicly.`,
+    jobs: `Organizations: up to ${BUSINESS_LIMITS.jobs} open roles, [{ "title", "location"?, "remote"? (${JOB_REMOTE.join(' | ')}), "type"? (${JOB_TYPES.join(' | ')}), "salary"?, "description"? (max ${BUSINESS_LIMITS.jobDescription}), "url"?, "email"?, "posted"? ("YYYY-MM-DD") }]. Adds "Open roles (n)" to the menu, a "We're hiring" status (unless "status": false) and job listings on the web page; AI assistants find them with list_open_roles.`,
     status: 'What the owner is open to right now, e.g. "Open to new projects" or "Hiring designers" (max 60 characters). Localizable. Shown under the name with a dot in the accent color.',
     hours: 'Opening or office hours, e.g. "Mon–Fri 09:00–18:00" (max 60 characters). Localizable.',
     location: 'e.g. "Berlin · Germany". Localizable.',
@@ -42,12 +46,20 @@ const OPTIONS = {
     template: Object.keys(templates).join(' | '),
     theme: `Theme name (default "${DEFAULT_THEME}"), or { "preset", "accent", "background", … } with hex colors; background may be two colors for a gradient.`,
     icons: ICON_SETS.join(' | '),
-    card: 'false for a menu-only card, or { "border", "nameStyle", "letterSpacing" (0-3), "fields", … } to fine-tune.',
+    card: 'false for a menu-only card, or { "border", "nameStyle", "letterSpacing" (0-3), "band" (a colored band at the top), "fields", … } to fine-tune.',
     menu: 'false for no menu, or { "items": [...], "icons": { "contact": "✦", … }, "links": "inline" | "list" } ("list" puts profile links behind one entry; the default for organizations).',
     mcp: 'true (default) lets AI assistants read the card; false opts out.',
   },
   limits: { text: TEXT_LIMIT, description: DESCRIPTION_LIMIT, name: 80 },
-  templates: { default: DEFAULT_TEMPLATE, choices: { classic: 'letter-spaced name, roomy', compact: 'denser, for long names', minimal: 'no frame, no labels' } },
+  templates: {
+    default: DEFAULT_TEMPLATE,
+    choices: {
+      classic: 'letter-spaced name, roomy',
+      compact: 'denser, for long names',
+      minimal: 'no frame, no labels',
+      company: 'organizations: wide, a band in the accent color, the logo beside the name, contacts in two columns',
+    },
+  },
   themes: Object.keys(themes).map((id) => ({ id, season: THEME_DESCRIPTIONS[id], accent: themes[id].accent })),
   iconSets: { none: 'text only (default)', symbols: 'simple symbols, works everywhere', emoji: 'colorful, modern terminals', nerd: 'brand icons, needs a Nerd Font' },
   languages: BUILT_IN_LANGUAGES.map((code) => ({ code, name: languageName(code), direction: textDirection(code) })),
@@ -60,6 +72,18 @@ const OPTIONS = {
     links: ['https://www.linkedin.com/in/janedoe', 'https://github.com/janedoe'],
     language: { default: 'auto', available: ['en', 'de'] },
     theme: 'frost',
+    icons: 'symbols',
+  },
+  organizationExample: {
+    type: 'organization',
+    template: 'company',
+    name: 'Northwind Labs',
+    title: 'Developer tools for data teams',
+    email: 'hello@example.com',
+    website: 'https://example.com',
+    cta: { label: 'Book a demo', url: 'https://example.com/demo' },
+    contacts: [{ label: 'Sales', email: 'sales@example.com' }, { label: 'Support', email: 'support@example.com' }],
+    jobs: [{ title: 'Senior Backend Engineer', location: 'Berlin', remote: 'hybrid', type: 'full-time', url: 'https://example.com/jobs/backend', posted: '2026-12-01' }],
     icons: 'symbols',
   },
   guide: GUIDE,
@@ -183,6 +207,7 @@ export function createDesignTools({ fetch, finish = 'export_card_config' } = {})
               'Help me create my terminal business card with Termcard.',
               '1. Call list_card_options to learn what a card can contain.',
               '2. Ask me, a few questions at a time, for my name, role, a short description, contact details, profile links and languages. Everything except my name is optional; don\'t invent details.',
+              '   For an organization, also offer a call to action (cta), contacts by department, clients and open roles (jobs), and the "company" template.',
               '3. Draft card.config.json and call preview_card; show me the preview and fix any problems. Offer a template, a color theme and icons, and preview again after changes.',
               '4. Suggest a short package name and call check_name until we find a free one.',
               finish === 'create_card_project'

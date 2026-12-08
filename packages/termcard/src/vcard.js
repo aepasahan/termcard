@@ -5,6 +5,23 @@ import { localize } from './text.js';
 // Escape per RFC 2426 §5: backslash, comma, semicolon and newlines.
 const esc = (value) => String(value).replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;').replace(/\r?\n/g, '\\n');
 
+/** Grouped lines for department contacts: item1.EMAIL:… and item1.X-ABLabel:Sales. */
+function departmentLines(contacts, lang) {
+  let n = 0;
+  return contacts.flatMap((contact) => {
+    const label = esc(localize(contact.label, lang));
+    const values = [
+      contact.email && `EMAIL;TYPE=INTERNET:${esc(contact.email)}`,
+      contact.phone && `TEL;TYPE=WORK:${esc(contact.phone)}`,
+      contact.url && `URL:${esc(contact.url)}`,
+    ].filter(Boolean);
+    return values.flatMap((value) => {
+      n += 1;
+      return [`item${n}.${value}`, `item${n}.X-ABLabel:${label}`];
+    });
+  });
+}
+
 /**
  * @param {{ compact?: boolean, minimal?: boolean }} options for QR codes, which hold little:
  *   compact leaves out the note, profile links and type labels; minimal keeps only the name, organization,
@@ -33,6 +50,8 @@ export function createVCard(config, lang, { compact = false, minimal = false } =
     config.phone && `TEL${compact ? '' : `;TYPE=${organization ? 'WORK' : 'CELL'}`}:${esc(config.phone)}`,
     config.website && `URL:${esc(config.website)}`,
     ...(compact ? [] : config.links.map((l) => `X-SOCIALPROFILE;TYPE=${esc(l.id)}:${esc(l.url)}`)),
+    // Contacts by department, each labeled ("Sales") the way Apple and Google address books read it.
+    ...(compact ? [] : departmentLines(config.contacts ?? [], lang)),
     !compact && config.description && `NOTE:${esc(localize(config.description, lang))}`,
     'END:VCARD',
     '',

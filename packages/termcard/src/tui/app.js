@@ -40,7 +40,7 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
 
   const load = () => {
     t = createTranslator(state.lang, config.strings);
-    const top = config.card.enabled ? layoutCard(config, state.lang) : layoutHeader(config, state.lang);
+    const top = config.card.enabled ? layoutCard(config, state.lang, { columns: stdout.columns }) : layoutHeader(config, state.lang);
     card = ['', ...toAnsi(top, config.theme, depth).split('\n')];
   };
 
@@ -116,7 +116,7 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
       ...(lines.length ? [''] : []),
       ...entries.map((e, i) => {
         const glyph = iconWidth ? paint('accent', (e.icon ?? '') + ' '.repeat(iconWidth - displayWidth(e.icon ?? '') + 1)) : '';
-        return i === index ? `  ${paint('accent', '›')} ${glyph}${paint('strong', e.label)}` : `    ${glyph}${paint('muted', e.label)}`;
+        return i === index ? `  ${paint('accent', '›')} ${glyph}${paint('strong', e.label)}` : `    ${glyph}${paint(e.highlight ? 'accent' : 'muted', e.label)}`;
       }),
       '',
       `  ${paint('faint', '─'.repeat(ruleWidth()))}`,

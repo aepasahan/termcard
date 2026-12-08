@@ -34,7 +34,28 @@ const TEMPLATE_HINTS = {
   classic: 'letter-spaced name, generous spacing',
   compact: 'denser, for longer names',
   minimal: 'no frame, just the details',
+  company: 'for organizations: wide, a colored band, logo beside the name',
 };
+
+/** Organizations: an optional call to action and open roles (each a title, location and link). */
+async function askBusiness() {
+  const business = {};
+  process.stdout.write(style.faint('\n  For visitors — both optional\n'));
+  const ctaLabel = await text({ message: 'Call to action', hint: 'optional, e.g. Book a demo', validate: optional((v) => (v.length > 30 ? 'At most 30 characters' : undefined)) });
+  if (ctaLabel) {
+    const url = withProtocol(await text({ message: `Link for "${ctaLabel}"`, validate: (v) => (!v ? 'A link is required' : link(v)) }));
+    business.cta = { label: ctaLabel, url };
+  }
+  const jobs = [];
+  while (jobs.length < 12 && (await confirm({ message: jobs.length ? 'Add another open role?' : 'Are you hiring? Add an open role', initial: false }))) {
+    const title = await text({ message: 'Role title', validate: (v) => (!v ? 'A title is required' : v.length > 60 ? 'At most 60 characters' : undefined) });
+    const location = await text({ message: 'Location', hint: 'optional, e.g. Berlin or Remote', validate: optional((v) => (v.length > 40 ? 'At most 40 characters' : undefined)) });
+    const url = withProtocol(await text({ message: 'Application link', hint: 'optional', validate: optional(link) }));
+    jobs.push({ title, ...(location && { location }), ...(url && { url }), posted: new Date().toISOString().slice(0, 10) });
+  }
+  if (jobs.length) business.jobs = jobs;
+  return business;
+}
 
 export function preview(rawConfig, lang) {
   const config = normalizeConfig(rawConfig);
@@ -66,11 +87,22 @@ export async function runWizard({ offline = false } = {}) {
       `${style.faint('Leave optional fields empty to skip them.')}\n\n`,
   );
 
-  const name = await text({ message: 'Full name', validate: (v) => (!v ? 'Your name is required' : v.length > 80 ? 'At most 80 characters' : undefined) });
+  const type = await select({
+    message: 'Who is the card for?',
+    choices: [
+      { label: 'Me', value: 'person', hint: 'a personal business card' },
+      { label: 'An organization', value: 'organization', hint: 'a company, studio, team or project' },
+    ],
+  });
+  const organization = type === 'organization';
+  const name = await text({
+    message: organization ? 'Organization name' : 'Full name',
+    validate: (v) => (!v ? 'A name is required' : v.length > 80 ? 'At most 80 characters' : undefined),
+  });
   const title = await text({ message: 'Role or title', hint: 'optional', validate: optional(short) });
   const tagline = await text({ message: 'Tagline, company or @handle', hint: 'optional', validate: optional(short) });
   const description = await text({
-    message: 'Short description about you',
+    message: organization ? 'Short description of what you do' : 'Short description about you',
     hint: `optional, up to ${DESCRIPTION_LIMIT} characters`,
     validate: optional((v) => (v.length > DESCRIPTION_LIMIT ? `${v.length}/${DESCRIPTION_LIMIT} characters — please shorten it` : undefined)),
   });
@@ -97,6 +129,7 @@ export async function runWizard({ offline = false } = {}) {
 
   // Built in the same order as the configuration reference, so the file reads naturally.
   const config = {
+    ...(organization && { type }),
     name,
     ...(title && { title }),
     ...(tagline && { tagline }),
@@ -105,6 +138,7 @@ export async function runWizard({ offline = false } = {}) {
     ...(website && { website }),
     ...(location && { location }),
     links: links.filter(Boolean),
+    ...(organization && (await askBusiness())),
   };
 
   process.stdout.write('\n');
@@ -115,7 +149,7 @@ export async function runWizard({ offline = false } = {}) {
   });
   config.language = { default: 'auto', available: languages };
 
-  config.template = 'classic';
+  config.template = organization ? 'company' : 'classic';
   config.theme = DEFAULT_THEME;
   config.icons = 'none';
   const previewLang = languages.includes('en') ? 'en' : languages[0];

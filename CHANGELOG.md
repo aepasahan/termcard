@@ -4,6 +4,34 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.13.0, create-termcard 1.13.0 — 2026-12-08
+
+Business cards for companies: open roles that developers and AI assistants can find.
+
+### termcard
+- **Open roles:** `jobs` lists up to 12 roles (title, location, remote, type, salary, description, apply link,
+  email, date posted). The menu gets *Open roles (n)* with aligned columns; a role opens its details
+  (*Full-time · Berlin · Hybrid · Posted 2 days ago*, in the visitor's language) with *Apply now*, *Email the
+  hiring manager* and *Copy the link*. An organization with open roles shows *● We're hiring* unless it sets
+  its own `status` (`"status": false` turns it off).
+- **Call to action:** `cta` (`{ label, url, hint? }`) is the menu's first entry, marked `»` and highlighted.
+- **Contacts by department:** `contacts` (up to 4: Sales, Support, Press…) on the card and in the vCard, with
+  their labels.
+- **Trusted by:** `clients` (up to 8 names) adds a *Trusted by* line.
+- **The `company` template:** a wide card with a band in the accent color, the logo beside the name, role,
+  status and tagline, and department contacts in two columns. It falls back to the stacked layout on a
+  terminal narrower than the card. `card.band` adds the band to any template.
+- **Web page:** `termcard build` shows the call to action and the open roles, with schema.org `JobPosting`
+  data for each role and `Organization` data with the department contacts.
+- **MCP:** a new read-only tool, `list_open_roles`; `get_card` returns the call to action, contacts, clients and
+  open roles; `list_card_options`, `preview_card` and the `create_card` prompt know the new fields. Also on the
+  hosted server.
+- 20 new texts in all 32 languages. Personal cards look exactly as before (a test compares them with 1.12).
+
+### create-termcard
+- The wizard asks whether the card is for you or an organization. Organizations can add a call to action and
+  open roles, and start with the `company` template.
+
 ## termcard 1.12.2, create-termcard 1.12.2 — 2026-12-05
 
 ### Both packages

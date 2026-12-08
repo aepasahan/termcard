@@ -11,6 +11,7 @@ import { localize, slugify } from '../text.js';
 import { createVCard } from '../vcard.js';
 import { iconFor } from '../render/icons.js';
 import { encodeQr } from '../render/qr.js';
+import { applyEmail, jobColumns, jobMeta, localizeJob } from '../jobs.js';
 
 // Small codes fit a terminal window and scan easily; past this size the contact is shortened.
 const COMFORTABLE_QR_VERSION = 6;
@@ -49,7 +50,11 @@ const offline = { openExternal: unavailable, copyToClipboard: unavailable, write
 
 const host = (url) => new URL(url).host.replace(/^www\./, '');
 
-export function buildMenu(config, lang, t, sys = offline, { packageName, contactUrl } = {}) {
+/**
+ * The menu's entries. Options: { packageName, contactUrl } for the contact QR code; { now } is the
+ * time that "Posted 2 days ago" is measured from (tests pass a fixed one).
+ */
+export function buildMenu(config, lang, t, sys = offline, { packageName, contactUrl, now } = {}) {
   const icon = (key, link) => iconFor(config.icons, key, link);
   const done = (ok, key, value) => ({ ok, status: t(key, { value }) });
   const browse = (url) => async () =>
@@ -57,7 +62,64 @@ export function buildMenu(config, lang, t, sys = offline, { packageName, contact
   const copy = (value) => async () =>
     (await sys.copyToClipboard(value)) ? done(true, 'status.copied') : done(false, 'status.copyFailed', value);
 
+  const mail = (address, subject) => async () =>
+    (await sys.openExternal(`mailto:${address}?subject=${encodeURIComponent(subject)}`))
+      ? done(true, 'status.contact')
+      : done(false, 'status.contactFailed', address);
+
+  // One open role: what it is, then how to apply.
+  const jobDetail = (job) => {
+    const role = localizeJob(job, lang);
+    const email = applyEmail(job, config);
+    const meta = jobMeta(job, lang, t, now);
+    return {
+      kind: 'list',
+      title: role.title,
+      text: [
+        ...(meta ? [meta] : []),
+        ...(role.salary ? [role.salary] : []),
+        ...(role.description ? [role.description] : []),
+        ...(job.url ? [`${t('label.apply')}: ${job.url}`] : []),
+        ...(email ? [`${t('label.ask')}: ${email}`] : []),
+      ],
+      items: [
+        ...(job.url ? [{ icon: icon('link'), label: t('action.apply'), hint: t('hint.apply'), run: browse(job.url) }] : []),
+        ...(email ? [{ icon: icon('email'), label: t('action.emailHiring'), hint: t('hint.emailHiring'), run: mail(email, role.title) }] : []),
+        ...(job.url ? [{ icon: icon('link'), label: t('action.copyLink'), hint: t('hint.copyLink'), run: copy(job.url) }] : []),
+      ],
+    };
+  };
+
   const factories = {
+    // The card's call to action ("Book a demo"): first in the menu and highlighted.
+    cta: () =>
+      config.cta && {
+        icon: icon('cta'),
+        label: localize(config.cta.label, lang),
+        hint: localize(config.cta.hint, lang) || t('hint.link', { host: host(config.cta.url) }),
+        highlight: true,
+        run: browse(config.cta.url),
+      },
+    jobs: () => {
+      if (!config.jobs?.length) return null;
+      const columns = jobColumns(config.jobs, lang, t);
+      return {
+        icon: icon('jobs'),
+        label: `${t('action.jobs')} (${config.jobs.length})`,
+        hint: t('hint.jobs'),
+        run: async () => ({
+          view: {
+            kind: 'list',
+            title: `${t('action.jobs')} (${config.jobs.length})`,
+            items: config.jobs.map((job, i) => ({
+              label: columns[i],
+              hint: jobMeta(job, lang, t, now) || t('hint.jobs'),
+              run: async () => ({ view: jobDetail(job) }),
+            })),
+          },
+        }),
+      };
+    },
     contact: () =>
       config.email && {
         icon: icon('email'),
@@ -172,7 +234,14 @@ export function buildMenu(config, lang, t, sys = offline, { packageName, contact
     };
   };
 
-  return config.menu.items.flatMap((item) => {
+  // A call to action always comes first, and open roles are always listed, even with a custom menu.
+  let items = config.menu.items;
+  if (config.cta && !items.includes('cta')) items = ['cta', ...items];
+  if (config.jobs?.length && !items.includes('jobs')) {
+    const at = items.findIndex((item) => item === 'language' || item === 'exit');
+    items = at < 0 ? [...items, 'jobs'] : [...items.slice(0, at), 'jobs', ...items.slice(at)];
+  }
+  return items.flatMap((item) => {
     if (typeof item === 'object') {
       return [{ id: `custom:${item.url}`, icon: item.icon ?? icon('link'), label: localize(item.label, lang), hint: localize(item.hint, lang) || t('hint.link', { host: host(item.url) }), run: browse(item.url) }];
     }
