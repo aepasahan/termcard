@@ -1,5 +1,5 @@
 /**
- * Card lookup tools: get_card, get_vcard, compose_email and the introduce prompt.
+ * Card lookup tools: get_card, get_vcard, compose_email, list_open_roles and the introduce prompt.
  * No file system access, so they run in the local (stdio) and remote (HTTP) servers alike.
  */
 
@@ -8,6 +8,7 @@ import { createVCard } from '../vcard.js';
 import { detectLanguage, languageName } from '../i18n/index.js';
 import { ToolError } from './protocol.js';
 import { createCardSource } from './cards.js';
+import { applyEmail, localizeJob } from '../jobs.js';
 
 const MAX_SUBJECT = 200;
 const MAX_BODY = 4000;
@@ -34,10 +35,32 @@ function describeCard({ config, packageName, command }, language) {
     phone: config.phone,
     website: config.website,
     links: config.links.map(({ label, url }) => ({ label, url })),
+    cta: config.cta && { label: text(config.cta.label), url: config.cta.url, hint: text(config.cta.hint) },
+    contacts: config.contacts?.length ? config.contacts.map((c) => ({ label: text(c.label), email: c.email, phone: c.phone, url: c.url })) : undefined,
+    clients: config.clients?.length ? config.clients : undefined,
+    jobs: config.jobs?.length ? describeJobs(config, lang) : undefined,
     sections: config.sections.length
       ? config.sections.map((s) => ({ title: text(s.title), items: s.items.map((item) => ({ label: text(item.label), description: text(item.description), url: item.url })) }))
       : undefined,
   };
+}
+
+/** The open roles in one language, each with where to apply. */
+function describeJobs(config, lang) {
+  return config.jobs.map((job) => {
+    const role = localizeJob(job, lang);
+    return {
+      title: role.title,
+      location: role.location,
+      remote: job.remote,
+      type: job.type,
+      salary: job.salary,
+      description: role.description,
+      posted: job.posted,
+      url: job.url,
+      email: applyEmail(job, config),
+    };
+  });
 }
 
 const clean = (object) => JSON.parse(JSON.stringify(object));
@@ -66,10 +89,24 @@ export function createLookupTools({ pinned, fetch } = {}) {
     {
       name: 'get_card',
       title: 'Get business card',
-      description: 'Returns the Termcard business card of a person or an organization: name, role, description, address, hours, location, email, phone, website and links.',
+      description: 'Returns the Termcard business card of a person or an organization: name, role, description, address, hours, location, email, phone, website and links; for organizations also its call to action (cta), contacts by department, clients and open roles (jobs).',
       inputSchema: { type: 'object', properties: { name: nameProperty, language: languageProperty }, required, additionalProperties: false },
       annotations: { openWorldHint: true },
       run: async ({ name, language }) => clean(describeCard(await getCard(name), language)),
+    },
+    {
+      name: 'list_open_roles',
+      title: 'List open roles',
+      description: 'Returns the open roles (jobs) an organization lists on its Termcard: title, location, remote, type, salary, description, date posted and how to apply (url or email). An empty list means the card lists no open roles.',
+      inputSchema: { type: 'object', properties: { name: nameProperty, language: languageProperty }, required, additionalProperties: false },
+      annotations: { readOnlyHint: true, openWorldHint: true },
+      run: async ({ name, language }) => {
+        const card = await getCard(name);
+        const { config } = card;
+        const lang = config.language.available.includes(language) ? language : detectLanguage(config.language);
+        const jobs = config.jobs?.length ? describeJobs(config, lang) : [];
+        return clean({ organization: config.name, card: describeCard(card, lang).card, language: lang, count: jobs.length, jobs });
+      },
     },
     {
       name: 'get_vcard',

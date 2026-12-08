@@ -40,12 +40,14 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
 
   const load = () => {
     t = createTranslator(state.lang, config.strings);
-    const top = config.card.enabled ? layoutCard(config, state.lang) : layoutHeader(config, state.lang);
+    const top = config.card.enabled ? layoutCard(config, state.lang, { columns: stdout.columns }) : layoutHeader(config, state.lang);
     card = ['', ...toAnsi(top, config.theme, depth).split('\n')];
   };
 
   const mainView = (index = 0) => ({ kind: 'main', entries: buildMenu(config, state.lang, t, system, { packageName, contactUrl }), index });
   const backEntry = () => ({ label: t('action.back'), hint: t('hint.back'), back: true });
+  // In a view whose entries have icons, Back gets one too (as on the web).
+  const withBack = (items) => [...items, { ...backEntry(), ...(items.some((e) => e.icon) && { icon: '←' }) }];
 
   /** Builds a view from what a menu entry asked to open. */
   const openView = (spec) => {
@@ -66,8 +68,15 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
     if (spec.kind === 'list') {
       // A list may open with a paragraph or a few (an address, opening hours), wrapped to the terminal.
       const width = Math.min(60, (stdout.columns || 80) - 6);
-      const lines = spec.text ? [spec.text].flat().flatMap((p) => wrap(p, width)).map((line) => paint('strong', line)) : [];
-      return { kind: 'list', title: spec.title, lines, entries: [...spec.items, backEntry()], index: 0 };
+      // Styled lines (a job's details) are colored by role and wrapped to the card's width.
+      const lines = spec.segments
+        ? spec.segments.flatMap((line) =>
+            line.length === 1
+              ? wrap(line[0].text, Math.min(Math.max(40, ruleWidth() - 2), (stdout.columns || 80) - 6)).map((l) => paint(line[0].role, l))
+              : [line.map((s) => paint(s.role, s.text)).join('')],
+          )
+        : spec.text ? [spec.text].flat().flatMap((p) => wrap(p, width)).map((line) => paint('strong', line)) : [];
+      return { kind: 'list', title: spec.title, lines, entries: withBack(spec.items), index: 0 };
     }
     if (spec.kind === 'qr') return { kind: 'qr', fullscreen: true, title: spec.title, lines: qrLines({ modules: spec.modules }, { depth }), entries: [backEntry()], index: 0, hint: spec.hint };
     throw new Error(`Unknown view: ${spec.kind}`);
@@ -116,7 +125,7 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
       ...(lines.length ? [''] : []),
       ...entries.map((e, i) => {
         const glyph = iconWidth ? paint('accent', (e.icon ?? '') + ' '.repeat(iconWidth - displayWidth(e.icon ?? '') + 1)) : '';
-        return i === index ? `  ${paint('accent', '›')} ${glyph}${paint('strong', e.label)}` : `    ${glyph}${paint('muted', e.label)}`;
+        return i === index ? `  ${paint('accent', '›')} ${glyph}${paint('strong', e.label)}` : `    ${glyph}${paint(e.highlight ? 'accent' : 'muted', e.label)}`;
       }),
       '',
       `  ${paint('faint', '─'.repeat(ruleWidth()))}`,

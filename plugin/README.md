@@ -27,7 +27,7 @@ In the Claude app, add the marketplace `aepasahan/termcard` under **Customize â€
 
 | Component | |
 | --------- | --- |
-| MCP server `termcard` | Termcard's hosted MCP server at `https://mcp.termcard.dev/mcp` (no sign-in). Tools: `get_card`, `get_vcard`, `compose_email`, `list_card_options`, `preview_card`, `check_name`, `export_card_config`. Prompts: `introduce`, `create_card`. |
+| MCP server `termcard` | Termcard's hosted MCP server at `https://mcp.termcard.dev/mcp` (no sign-in). Tools: `get_card`, `list_open_roles`, `get_vcard`, `compose_email`, `list_card_options`, `preview_card`, `check_name`, `export_card_config`. Prompts: `introduce`, `create_card`. |
 | Skill `termcard-cards` | Teaches Claude the workflow for looking up and creating cards, and how to help when the tools aren't available. |
 
 It works in Claude chat on the web, desktop and mobile, in Cowork and in Claude Code â€” nothing to

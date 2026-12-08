@@ -10,15 +10,15 @@
 const sets = {
   symbols: {
     website: '⌂', email: '✉', phone: '☎', location: '◎', link: '↗', address: '◇', hours: '◷', section: '≡', qr: '▦',
-    save: '+', language: '⇄', exit: '×',
+    save: '+', language: '⇄', exit: '×', cta: '»', jobs: '◆',
   },
   emoji: {
     website: '🌐', email: '📧', phone: '📞', location: '📍', link: '🔗', address: '🏢', hours: '🕘', section: '📂', qr: '📱',
-    save: '📇', language: '💬', exit: '👋',
+    save: '📇', language: '💬', exit: '👋', cta: '👉', jobs: '💼',
   },
   nerd: {
     website: '', email: '', phone: '', location: '', link: '', address: '', hours: '', section: '', qr: '',
-    save: '', language: '', exit: '',
+    save: '', language: '', exit: '', cta: '', jobs: '',
     github: '', gitlab: '', linkedin: '', x: '', instagram: '',
     facebook: '', youtube: '', behance: '', dribbble: '', medium: '',
     stackoverflow: '', codepen: '', npm: '',

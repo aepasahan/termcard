@@ -17,7 +17,7 @@ export function normalizeCard(c, raw, template, fieldIds, type = 'person') {
 
   const card = { ...base, enabled: true };
   for (const [key, allowed] of Object.entries(CARD_OPTIONS)) card[key] = c.oneOf(`card.${key}`, value[key], allowed, card[key]);
-  for (const key of ['splitName', 'accentRule', 'labels']) card[key] = c.boolean(`card.${key}`, value[key], card[key]);
+  for (const key of ['splitName', 'accentRule', 'labels', 'band']) card[key] = c.boolean(`card.${key}`, value[key], card[key]);
   card.padding = c.integer('card.padding', value.padding, { min: 0, max: 8, fallback: card.padding });
   card.letterSpacing = c.integer('card.letterSpacing', value.letterSpacing, { min: 0, max: 3, fallback: card.letterSpacing });
   if (value.width !== undefined) {

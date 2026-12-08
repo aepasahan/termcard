@@ -131,7 +131,8 @@ as `io.github.aepasahan/termcard`.
 
 | Tool | |
 | ---- | --- |
-| `get_card` | A person's card: name, role, description, location, email, phone, website, profiles. |
+| `get_card` | A person's or an organization's card: name, role, description, location, email, phone, website, profiles; for organizations also the call to action, contacts by department, clients and open roles. |
+| `list_open_roles` | An organization's open roles: title, location, remote, type, salary, description, date posted and how to apply. Read-only. |
 | `get_vcard` | The contact details as a vCard, ready for an address book. |
 | `compose_email` | A draft email as a `mailto:` link. **Nothing is sent** — you open, review and send it. |
 

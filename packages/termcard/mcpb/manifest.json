@@ -46,6 +46,10 @@
       "description": "Get a person's Termcard business card by its npm name."
     },
     {
+      "name": "list_open_roles",
+      "description": "List the open roles (jobs) an organization lists on its card, with how to apply."
+    },
+    {
       "name": "get_vcard",
       "description": "Get the person's contact details as a vCard."
     },

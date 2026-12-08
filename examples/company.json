@@ -1,0 +1,65 @@
+{
+  "$schema": "https://termcard.dev/schema.json",
+  "type": "organization",
+  "template": "company",
+  "name": "Northwind Labs",
+  "logo": [
+    "█▄  █ █   █",
+    "█ ▀▄█ █ █ █",
+    "█   █  ▀ ▀ "
+  ],
+  "title": "Developer tools for data teams",
+  "tagline": "Ship pipelines, not glue code.",
+  "email": "hello@example.com",
+  "phone": "+49 30 9876 5432",
+  "website": "https://example.com",
+  "location": "Berlin · Remote-friendly",
+  "links": [
+    "https://github.com/example"
+  ],
+  "cta": {
+    "label": "Book a demo",
+    "url": "https://example.com/demo",
+    "hint": "Pick a 20-minute slot with our team."
+  },
+  "contacts": [
+    { "label": "Sales", "email": "sales@example.com" },
+    { "label": "Support", "email": "support@example.com" },
+    { "label": "Press", "email": "press@example.com" }
+  ],
+  "clients": ["Globex", "Initech", "Umbrella", "Hooli"],
+  "jobs": [
+    {
+      "title": "Senior Backend Engineer",
+      "location": "Berlin",
+      "remote": "hybrid",
+      "type": "full-time",
+      "salary": "€85–105k",
+      "description": "Own the pipeline runtime: scheduling, retries and the storage layer. You know Go or Rust well and enjoy making slow things fast.",
+      "url": "https://example.com/jobs/backend",
+      "email": "jobs@example.com",
+      "posted": "2026-12-06"
+    },
+    {
+      "title": "Developer Advocate",
+      "remote": "remote",
+      "type": "full-time",
+      "salary": "€70–85k",
+      "description": "Write guides, give talks and turn feedback from our community into product changes.",
+      "url": "https://example.com/jobs/devrel",
+      "posted": "2026-11-24"
+    },
+    {
+      "title": "Design Intern",
+      "location": "Berlin",
+      "remote": "onsite",
+      "type": "internship",
+      "description": "Six months with our product design team, working on the web app and the CLI.",
+      "email": "jobs@example.com",
+      "posted": "2026-12-01"
+    }
+  ],
+  "theme": "thaw",
+  "icons": "symbols",
+  "credit": true
+}

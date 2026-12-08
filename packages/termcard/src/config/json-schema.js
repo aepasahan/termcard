@@ -5,7 +5,7 @@
  * termcard/schema/card.schema.json. `npm run schema` rewrites the file; a test keeps it in sync.
  */
 
-import { LANG_CODE, PHONE, NAME_LIMIT, TEXT_LIMIT, DESCRIPTION_LIMIT, ICON_SETS, CARD_TYPES, ADDRESS_LIMIT, HOURS_LIMIT, STATUS_LIMIT, LOGO_LINES, LOGO_WIDTH, SECTION_LIMITS } from './schema.js';
+import { LANG_CODE, PHONE, NAME_LIMIT, TEXT_LIMIT, DESCRIPTION_LIMIT, ICON_SETS, CARD_TYPES, ADDRESS_LIMIT, HOURS_LIMIT, STATUS_LIMIT, LOGO_LINES, LOGO_WIDTH, SECTION_LIMITS, BUSINESS_LIMITS, JOB_REMOTE, JOB_TYPES } from './schema.js';
 import { themes, THEME_ROLES } from './themes.js';
 import { templates, CARD_OPTIONS, MENU_ACTIONS, LINK_DISPLAY } from './templates.js';
 import { BUILT_IN_LANGUAGES } from '../i18n/index.js';
@@ -23,6 +23,8 @@ const localized = (max, description) => ({
   ],
 });
 const webUrl = (description) => ({ type: 'string', format: 'uri', pattern: '^https?://', maxLength: 2048, description });
+const EMAIL_PATTERN = "^[A-Za-z0-9.!$'*+=^_`{|}~-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$";
+const emailField = (description) => ({ type: 'string', format: 'email', maxLength: 254, pattern: EMAIL_PATTERN, description });
 const color = { anyOf: [{ type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }, { const: 'default' }] };
 
 export function buildJsonSchema() {
@@ -41,7 +43,10 @@ export function buildJsonSchema() {
       title: localized(TEXT_LIMIT, 'Role, shown under the name.'),
       tagline: localized(TEXT_LIMIT, 'Company, @handle or slogan, shown in the accent color.'),
       description: localized(DESCRIPTION_LIMIT, 'A few sentences about you, wrapped to the card width.'),
-      status: localized(STATUS_LIMIT, 'What you are open to right now, shown under your name with a dot in the accent color, e.g. "Open to new projects" or "Hiring designers".'),
+      status: {
+        description: 'What you are open to right now, shown under your name with a dot in the accent color, e.g. "Open to new projects" or "Hiring designers". An organization with open roles shows "We\'re hiring" unless this is false.',
+        anyOf: [localized(STATUS_LIMIT, 'The status.'), { const: false }],
+      },
       organization: text(TEXT_LIMIT, 'Company you work for: shown after your title ("Designer · Acme") and saved in the vCard.'),
       email: { type: 'string', format: 'email', maxLength: 254, pattern: "^[A-Za-z0-9.!$'*+=^_`{|}~-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$", description: 'Enables "Get in touch" and "Copy email".' },
       phone: { type: 'string', pattern: pattern(PHONE), description: 'Digits, spaces and + ( ) - . only.' },
@@ -52,6 +57,66 @@ export function buildJsonSchema() {
       logo: {
         description: `Small text art shown at the top of the card in the accent color: up to ${LOGO_LINES} lines, ${LOGO_WIDTH} columns wide. Text with line breaks, or an array of lines.`,
         anyOf: [{ type: 'string' }, { type: 'array', maxItems: LOGO_LINES, items: { type: 'string' } }],
+      },
+      cta: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['label', 'url'],
+        description: 'The one thing visitors should do, e.g. "Book a demo": first in the menu, highlighted.',
+        properties: {
+          label: localized(BUSINESS_LIMITS.ctaLabel, 'Menu label.'),
+          url: webUrl('Opened when chosen.'),
+          hint: localized(BUSINESS_LIMITS.ctaHint, 'Shown under the menu.'),
+        },
+      },
+      contacts: {
+        type: 'array',
+        maxItems: BUSINESS_LIMITS.contacts,
+        description: 'Contacts by department (Sales, Support, Press): shown on the card and saved in the vCard.',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['label'],
+          anyOf: [{ required: ['email'] }, { required: ['phone'] }, { required: ['url'] }],
+          properties: {
+            label: localized(BUSINESS_LIMITS.contactLabel, 'e.g. "Sales".'),
+            email: emailField('Department email.'),
+            phone: { type: 'string', pattern: pattern(PHONE), description: 'Digits, spaces and + ( ) - . only.' },
+            url: webUrl('Department page.'),
+          },
+        },
+      },
+      clients: {
+        type: 'array',
+        maxItems: BUSINESS_LIMITS.clients,
+        description: 'Client or partner names for a "Trusted by" line.',
+        items: text(BUSINESS_LIMITS.client),
+      },
+      jobs: {
+        type: 'array',
+        maxItems: BUSINESS_LIMITS.jobs,
+        description: 'Open roles: "Open roles (n)" in the menu, job listings on the web page, and list_open_roles for AI assistants.',
+        items: {
+          anyOf: [
+            text(BUSINESS_LIMITS.jobTitle, 'Just the title.'),
+            {
+              type: 'object',
+              additionalProperties: false,
+              required: ['title'],
+              properties: {
+                title: localized(BUSINESS_LIMITS.jobTitle, 'e.g. "Senior Backend Engineer".'),
+                location: localized(BUSINESS_LIMITS.jobLocation, 'e.g. "Berlin".'),
+                remote: { enum: JOB_REMOTE },
+                type: { enum: JOB_TYPES },
+                salary: text(BUSINESS_LIMITS.salary, 'e.g. "€85–105k".'),
+                description: localized(BUSINESS_LIMITS.jobDescription, 'What the role is about.'),
+                url: webUrl('The application page.'),
+                email: emailField('Where to ask about the role; defaults to the card\'s email.'),
+                posted: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', format: 'date', description: 'Date posted, YYYY-MM-DD.' },
+              },
+            },
+          ],
+        },
       },
       sections: {
         type: 'array',
@@ -151,6 +216,7 @@ export function buildJsonSchema() {
               ...Object.fromEntries(Object.entries(CARD_OPTIONS).map(([k, values]) => [k, { enum: values }])),
               splitName: { type: 'boolean' },
               accentRule: { type: 'boolean' },
+              band: { type: 'boolean', description: 'A band in the accent color across the top of the card.' },
               labels: { type: 'boolean' },
               padding: { type: 'integer', minimum: 0, maximum: 8 },
               letterSpacing: { type: 'integer', minimum: 0, maximum: 3, description: 'Spaces between the letters of your name (spaced: 1, others: 0).' },

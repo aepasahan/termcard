@@ -61,8 +61,9 @@ on [npm](https://www.npmjs.com) and publishes the card for you. Step by step: [H
 - **No code to fork or edit.** Your card is a single, validated JSON file ([schema](https://termcard.dev/schema.json)).
 - **[32 languages](docs/configuration.md#languages) built in** — the card opens in the visitor's language: the world's most spoken languages and those with the most developers, from Chinese, Hindi and Spanish to Korean, Vietnamese, Tamil and Polish, right-to-left Arabic, Persian, Urdu and Hebrew included — and you can add your own.
 - **[Eight seasonal color themes](docs/configuration.md#theme)**, from *thaw* to *midwinter*, designed to look calm on both dark and light terminals.
-- **Three layouts, optional icons and a short description**; choose which details appear, in what order, or show only the menu.
+- **Four layouts (one wide *company* layout with a colored band), optional icons and a short description**; choose which details appear, in what order, or show only the menu.
 - **Cards for people and [organizations](https://termcard.dev/guides/company-cards).** Companies, studios and teams get a logo, address and hours, lists such as *Services* or *Open roles*, and a QR code that saves the contact.
+- **Companies: open roles that developers and AI assistants can find.** List your jobs on the card (*Open roles* in the menu, with apply links), add a call to action such as *Book a demo*, contacts by department and a *Trusted by* line. AI assistants find the roles with `list_open_roles`, and the web page carries schema.org `JobPosting` data for search engines.
 - **Ready for AI assistants and agents.** A built-in [MCP server](docs/mcp.md) lets any MCP-capable assistant read cards, save contacts and draft emails.
 - **Updates reach everyone.** Cards depend on Termcard, so improvements arrive without republishing your card.
 - **Private and safe by design.** Zero dependencies, no tracking, and every value in a card is validated and sanitized before it reaches anyone's terminal.

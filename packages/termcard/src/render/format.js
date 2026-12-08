@@ -71,7 +71,7 @@ export function toHtml(lines) {
     .map((line) =>
       line
         .map((s) => {
-          const classes = [s.role, s.art && 'art'].filter(Boolean).join(' ');
+          const classes = [s.role, s.art && 'art', s.band && 'band'].filter(Boolean).join(' ');
           const inner = classes ? `<span class="${classes}">${escapeHtml(s.text)}</span>` : escapeHtml(s.text);
           if (!s.href) return inner;
           const external = /^https?:/.test(s.href) ? ' target="_blank" rel="noopener noreferrer"' : '';

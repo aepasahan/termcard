@@ -18,15 +18,17 @@ import { normalizeCard } from './fields/card.js';
 import { normalizeMenu } from './fields/menu.js';
 import { normalizeLogo } from './fields/logo.js';
 import { normalizeSections } from './fields/sections.js';
+import { normalizeCta, normalizeContacts, normalizeClients, normalizeJobs } from './fields/business.js';
 
 // Re-exported: the public API and the JSON Schema use these from here.
 export { ConfigError, LANG_CODE, PHONE, TEXT_LIMIT, NAME_LIMIT, DESCRIPTION_LIMIT, isEmail, urlProblem } from './checker.js';
 export { LOGO_LINES, LOGO_WIDTH } from './fields/logo.js';
 export { SECTION_LIMITS } from './fields/sections.js';
+export { BUSINESS_LIMITS, JOB_REMOTE, JOB_TYPES } from './fields/business.js';
 
 export const TOP_LEVEL_KEYS = [
   '$schema', 'type', 'name', 'title', 'tagline', 'description', 'status', 'organization', 'email', 'phone', 'website',
-  'address', 'hours', 'location', 'links', 'logo', 'sections', 'language', 'strings', 'template', 'theme', 'icons', 'card', 'menu', 'mcp', 'credit',
+  'address', 'hours', 'location', 'links', 'logo', 'sections', 'cta', 'contacts', 'clients', 'jobs', 'language', 'strings', 'template', 'theme', 'icons', 'card', 'menu', 'mcp', 'credit',
 ];
 export const ICON_SETS = ['none', 'symbols', 'emoji', 'nerd'];
 // A card introduces a person (default) or an organization: a company, studio, team or project.
@@ -47,7 +49,9 @@ export function normalizeConfig(raw) {
     title: c.localized('title', raw.title),
     tagline: c.localized('tagline', raw.tagline),
     description: c.localized('description', raw.description, { max: DESCRIPTION_LIMIT }),
-    status: c.localized('status', raw.status, { max: STATUS_LIMIT }),
+    // "status": false turns off the automatic "Hiring · 3 open roles" line of a card with jobs.
+    status: raw.status === false ? undefined : c.localized('status', raw.status, { max: STATUS_LIMIT }),
+    autoStatus: raw.status !== false,
     organization: c.text('organization', raw.organization),
     email: c.text('email', raw.email, { max: 254 }),
     phone: c.text('phone', raw.phone, { max: 30 }),
@@ -58,6 +62,10 @@ export function normalizeConfig(raw) {
     links: normalizeLinks(c, raw.links),
     logo: normalizeLogo(c, raw.logo),
     sections: normalizeSections(c, raw.sections),
+    cta: normalizeCta(c, raw.cta),
+    contacts: normalizeContacts(c, raw.contacts),
+    clients: normalizeClients(c, raw.clients),
+    jobs: normalizeJobs(c, raw.jobs),
   };
   if (config.email && !isEmail(config.email)) c.fail('email', 'is not a valid email address');
   if (config.phone && !PHONE.test(config.phone)) c.fail('phone', 'may only contain digits, spaces, + ( ) - .');
