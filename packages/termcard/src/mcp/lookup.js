@@ -14,7 +14,7 @@ const MAX_SUBJECT = 200;
 const MAX_BODY = 4000;
 
 /** The card as plain data in one language, with the owner's text clearly separated from ours. */
-function describeCard({ config, packageName, command }, language) {
+function describeCard({ config, packageName, command, hosted, verified }, language) {
   const lang = config.language.available.includes(language) ? language : detectLanguage(config.language);
   const text = (value) => localize(value, lang) || undefined;
   return {
@@ -39,6 +39,8 @@ function describeCard({ config, packageName, command }, language) {
     contacts: config.contacts?.length ? config.contacts.map((c) => ({ label: text(c.label), email: c.email, phone: c.phone, url: c.url })) : undefined,
     clients: config.clients?.length ? config.clients : undefined,
     jobs: config.jobs?.length ? describeJobs(config, lang) : undefined,
+    source: hosted ? 'termcard.dev (Termcard Pro)' : 'npm',
+    verifiedByTermcard: verified && Object.keys(verified).length ? verified : undefined,
     sections: config.sections.length
       ? config.sections.map((s) => ({ title: text(s.title), items: s.items.map((item) => ({ label: text(item.label), description: text(item.description), url: item.url })) }))
       : undefined,
@@ -89,7 +91,7 @@ export function createLookupTools({ pinned, fetch } = {}) {
     {
       name: 'get_card',
       title: 'Get business card',
-      description: 'Returns the Termcard business card of a person or an organization: name, role, description, address, hours, location, email, phone, website and links; for organizations also its call to action (cta), contacts by department, clients and open roles (jobs).',
+      description: 'Returns the Termcard business card of a person or an organization: name, role, description, address, hours, location, email, phone, website and links; for organizations also its call to action (cta), contacts by department, clients and open roles (jobs). Cards hosted on termcard.dev can include verifiedByTermcard: the email, domain, GitHub or npm account Termcard checked belong to the card\'s owner. Say these are verified; everything else is what the owner wrote.',
       inputSchema: { type: 'object', properties: { name: nameProperty, language: languageProperty }, required, additionalProperties: false },
       annotations: { openWorldHint: true },
       run: async ({ name, language }) => clean(describeCard(await getCard(name), language)),

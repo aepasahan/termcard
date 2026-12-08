@@ -12,6 +12,14 @@ export const HOSTED_NAME = /^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$/;
 export class HostedCardError extends Error {}
 
 export async function fetchHostedCard(name, fetchImpl = globalThis.fetch) {
+  return (await fetchHostedCardData(name, fetchImpl)).config;
+}
+
+/**
+ * The hosted card and what termcard.dev verified about it: { config, verified }. `verified` lists the
+ * details Termcard checked belong to the card's owner ({ email?, domain?, github?, npm? }).
+ */
+export async function fetchHostedCardData(name, fetchImpl = globalThis.fetch) {
   let res;
   try {
     res = await fetchImpl(`${HOSTED_SITE}/api/pro/cards/${name}`, { headers: { accept: 'application/json', 'user-agent': 'termcard-cli' } });
@@ -22,5 +30,10 @@ export async function fetchHostedCard(name, fetchImpl = globalThis.fetch) {
   if (res.status === 410) throw new HostedCardError(`The card "${name}" is paused.`);
   if (!res.ok) throw new HostedCardError(`termcard.dev could not open ${name} right now (${res.status}). Please try again.`);
   const data = await res.json();
-  return normalizeConfig(data.config);
+  const verified = data.verified && typeof data.verified === 'object' ? pickVerified(data.verified) : {};
+  return { config: normalizeConfig(data.config), verified };
 }
+
+const pickVerified = (v) => Object.fromEntries(['email', 'domain', 'github', 'npm']
+  .filter((k) => typeof v[k] === 'string' && v[k].length <= 254)
+  .map((k) => [k, v[k]]));

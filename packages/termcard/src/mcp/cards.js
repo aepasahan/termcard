@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { normalizeConfig, ConfigError } from '../config/schema.js';
 import { ToolError } from './protocol.js';
-import { fetchHostedCard, HostedCardError, HOSTED_NAME } from '../hosted.js';
+import { fetchHostedCardData, HostedCardError, HOSTED_NAME } from '../hosted.js';
 
 const REGISTRY = 'https://registry.npmjs.org';
 const MAX_BYTES = 64 * 1024; // card.config.json and registry metadata
@@ -94,11 +94,11 @@ export async function fetchCard(packageName, fetchImpl = globalThis.fetch) {
   }
 }
 
-/** A card hosted on termcard.dev. Returns { config, packageName, command, hosted }. */
+/** A card hosted on termcard.dev. Returns { config, packageName, command, hosted, verified }. */
 export async function fetchHosted(name, fetchImpl = globalThis.fetch) {
   try {
-    const config = await fetchHostedCard(name, fetchImpl);
-    return { config, packageName: name, command: `npx termcard ${name}`, hosted: true };
+    const { config, verified } = await fetchHostedCardData(name, fetchImpl);
+    return { config, packageName: name, command: `npx termcard ${name}`, hosted: true, verified };
   } catch (error) {
     if (error instanceof HostedCardError) throw new ToolError(error.message.split('\n')[0]);
     if (error instanceof ConfigError) throw new ToolError(`The card "${name}" has an invalid configuration.`);
