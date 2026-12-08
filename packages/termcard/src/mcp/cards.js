@@ -97,7 +97,7 @@ export async function fetchCard(packageName, fetchImpl = globalThis.fetch) {
 /** A card hosted on termcard.dev. Returns { config, packageName, command, hosted, verified }. */
 export async function fetchHosted(name, fetchImpl = globalThis.fetch) {
   try {
-    const { config, verified } = await fetchHostedCardData(name, fetchImpl);
+    const { config, verified } = await fetchHostedCardData(name, fetchImpl, { via: 'mcp' });
     return { config, packageName: name, command: `npx termcard ${name}`, hosted: true, verified };
   } catch (error) {
     if (error instanceof HostedCardError) throw new ToolError(error.message.split('\n')[0]);

@@ -4,6 +4,15 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.14.1, create-termcard 1.14.1 — 2026-12-09
+
+Statistics for cards hosted on termcard.dev.
+
+### termcard
+- **MCP:** reading a hosted card adds `?via=mcp`, so the owner's statistics can count reads by AI
+  assistants. Nothing else is sent.
+- **QR code:** a hosted card's contact QR code opens `termcard.dev/<name>?qr=1`, so scans can be counted.
+
 ## termcard 1.14.0, create-termcard 1.14.0 — 2026-12-09
 
 Verified details for cards hosted on termcard.dev.

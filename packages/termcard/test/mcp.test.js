@@ -185,7 +185,7 @@ test('cards hosted on termcard.dev: by form, or by name when npm has none', asyn
   const fetch = async (url) => {
     calls.push(url);
     if (url.startsWith('https://registry.npmjs.org/')) return new Response('{}', { status: 404 });
-    if (url === 'https://termcard.dev/api/pro/cards/jane') return new Response(JSON.stringify({ config: { name: 'Jane Doe', email: 'jane@example.com' } }));
+    if (url === 'https://termcard.dev/api/pro/cards/jane?via=mcp') return new Response(JSON.stringify({ config: { name: 'Jane Doe', email: 'jane@example.com' } }));
     return new Response('{}', { status: 404 });
   };
   const getCard = createCardSource({ fetch });
@@ -194,17 +194,17 @@ test('cards hosted on termcard.dev: by form, or by name when npm has none', asyn
     assert.equal(card.config.name, 'Jane Doe', form);
     assert.equal(card.command, 'npx termcard jane');
   }
-  assert.ok(calls.every((u) => u.startsWith('https://termcard.dev/')), 'explicit forms skip npm');
+  assert.ok(calls.every((u) => u.startsWith('https://termcard.dev/') && u.endsWith('?via=mcp')), 'explicit forms skip npm');
   calls.length = 0;
   const plain = createCardSource({ fetch });
   assert.equal((await plain('jane')).command, 'npx termcard jane');
-  assert.deepEqual(calls, ['https://registry.npmjs.org/jane/latest', 'https://termcard.dev/api/pro/cards/jane']);
+  assert.deepEqual(calls, ['https://registry.npmjs.org/jane/latest', 'https://termcard.dev/api/pro/cards/jane?via=mcp']);
   await assert.rejects(plain('nobody'), /no npm package called "nobody"[\s\S]*no card called "nobody" on termcard\.dev either/);
 });
 
 test('get_card: a hosted card says what termcard.dev verified', async () => {
   const fetch = async (url) => {
-    if (url === 'https://termcard.dev/api/pro/cards/jane') {
+    if (url === 'https://termcard.dev/api/pro/cards/jane?via=mcp') {
       return new Response(JSON.stringify({ config: { name: 'Jane Doe', email: 'jane@example.com', website: 'https://jane.dev' }, verified: { email: 'jane@example.com', domain: 'jane.dev', extra: 'ignored', github: 42 } }));
     }
     return new Response('{}', { status: 404 });

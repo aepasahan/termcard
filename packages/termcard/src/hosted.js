@@ -19,10 +19,11 @@ export async function fetchHostedCard(name, fetchImpl = globalThis.fetch) {
  * The hosted card and what termcard.dev verified about it: { config, verified }. `verified` lists the
  * details Termcard checked belong to the card's owner ({ email?, domain?, github?, npm? }).
  */
-export async function fetchHostedCardData(name, fetchImpl = globalThis.fetch) {
+export async function fetchHostedCardData(name, fetchImpl = globalThis.fetch, { via } = {}) {
   let res;
   try {
-    res = await fetchImpl(`${HOSTED_SITE}/api/pro/cards/${name}`, { headers: { accept: 'application/json', 'user-agent': 'termcard-cli' } });
+    // `via` tells the owner's statistics where the open came from (an AI assistant, through MCP); nothing else is sent.
+    res = await fetchImpl(`${HOSTED_SITE}/api/pro/cards/${name}${via ? `?via=${via}` : ''}`, { headers: { accept: 'application/json', 'user-agent': 'termcard-cli' } });
   } catch {
     throw new HostedCardError(`Could not reach termcard.dev to open ${name}. Check your connection and try again.`);
   }
