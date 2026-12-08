@@ -122,7 +122,8 @@ export async function cli(argv, io = { stdout: process.stdout, stderr: process.s
       io.stderr.write(`${error.message}\n`);
       return 1;
     }
-    return run(config, { argv: rest, ...io, contactUrl: `${HOSTED_SITE}/${command}` });
+    // The contact QR code opens the contact page; ?qr=1 lets the owner's statistics count scans.
+    return run(config, { argv: rest, ...io, contactUrl: `${HOSTED_SITE}/${command}?qr=1` });
   }
 
   io.stderr.write(`Unknown command "${command}".\n\n${HELP}\n`);
