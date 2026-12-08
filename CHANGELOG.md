@@ -4,6 +4,16 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.14.0, create-termcard 1.14.0 — 2026-12-09
+
+Verified details for cards hosted on termcard.dev.
+
+### termcard
+- **MCP:** `get_card` on a card hosted on termcard.dev (Termcard Pro) returns `source` and
+  `verifiedByTermcard`: the email, domain, GitHub or npm account Termcard checked belong to the card's
+  owner. Assistants are told to say these are verified, and that everything else is what the owner wrote.
+  Cards on npm show `source: "npm"`.
+
 ## termcard 1.13.0, create-termcard 1.13.0 — 2026-12-08
 
 Business cards for companies: open roles that developers and AI assistants can find.

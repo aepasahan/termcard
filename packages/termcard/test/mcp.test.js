@@ -5,6 +5,7 @@ import { gzipSync } from 'node:zlib';
 import { PassThrough } from 'node:stream';
 import { createTermcardServer } from '../src/mcp/server.js';
 import { readFromTarball, createCardSource } from '../src/mcp/cards.js';
+import { createLookupTools } from '../src/mcp/lookup.js';
 import { run } from '../src/index.js';
 import { make, sink } from './helpers.js';
 
@@ -199,4 +200,17 @@ test('cards hosted on termcard.dev: by form, or by name when npm has none', asyn
   assert.equal((await plain('jane')).command, 'npx termcard jane');
   assert.deepEqual(calls, ['https://registry.npmjs.org/jane/latest', 'https://termcard.dev/api/pro/cards/jane']);
   await assert.rejects(plain('nobody'), /no npm package called "nobody"[\s\S]*no card called "nobody" on termcard\.dev either/);
+});
+
+test('get_card: a hosted card says what termcard.dev verified', async () => {
+  const fetch = async (url) => {
+    if (url === 'https://termcard.dev/api/pro/cards/jane') {
+      return new Response(JSON.stringify({ config: { name: 'Jane Doe', email: 'jane@example.com', website: 'https://jane.dev' }, verified: { email: 'jane@example.com', domain: 'jane.dev', extra: 'ignored', github: 42 } }));
+    }
+    return new Response('{}', { status: 404 });
+  };
+  const { tools } = createLookupTools({ fetch });
+  const card = await tools.find((t) => t.name === 'get_card').run({ name: 'termcard.dev/jane' });
+  assert.equal(card.source, 'termcard.dev (Termcard Pro)');
+  assert.deepEqual(card.verifiedByTermcard, { email: 'jane@example.com', domain: 'jane.dev' });
 });
