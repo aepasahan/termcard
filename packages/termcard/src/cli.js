@@ -11,7 +11,7 @@ import { serveMcp } from './mcp/server.js';
 import { removeCard } from './project/remove.js';
 import { normalizeConfig } from './config/schema.js';
 import { DEMO_CARD } from './demo.js';
-import { fetchHostedCard, HostedCardError, HOSTED_NAME, HOSTED_SITE } from './hosted.js';
+import { fetchHostedCardData, verifiedNote, HostedCardError, HOSTED_NAME, HOSTED_SITE } from './hosted.js';
 
 const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const DEFAULT_CONFIG = 'card.config.json';
@@ -115,15 +115,18 @@ export async function cli(argv, io = { stdout: process.stdout, stderr: process.s
   // `npx termcard jane`: a card hosted on termcard.dev.
   if (HOSTED_NAME.test(command)) {
     let config;
+    let note = '';
     try {
-      config = await fetchHostedCard(command, io.fetch);
+      const data = await fetchHostedCardData(command, io.fetch);
+      config = data.config;
+      note = verifiedNote(data.verified);
     } catch (error) {
       if (!(error instanceof HostedCardError || error instanceof ConfigError)) throw error;
       io.stderr.write(`${error.message}\n`);
       return 1;
     }
     // The contact QR code opens the contact page; ?qr=1 lets the owner's statistics count scans.
-    return run(config, { argv: rest, ...io, contactUrl: `${HOSTED_SITE}/${command}?qr=1` });
+    return run(config, { argv: rest, ...io, contactUrl: `${HOSTED_SITE}/${command}?qr=1`, note });
   }
 
   io.stderr.write(`Unknown command "${command}".\n\n${HELP}\n`);

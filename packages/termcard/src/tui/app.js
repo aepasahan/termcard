@@ -26,7 +26,7 @@ export function offCardTheme(theme) {
   return theme.background && theme.background !== 'default' ? { ...theme, text: 'default' } : theme;
 }
 
-export function runInteractive(config, { lang: initialLang, depth, stdin, stdout, packageName, contactUrl }) {
+export function runInteractive(config, { lang: initialLang, depth, stdin, stdout, packageName, contactUrl, note = '' }) {
   // Everything painted here sits outside the card, on the terminal's own background. A text color
   // picked to stay readable on the card's background (dark on a light card) would not be readable here.
   const paint = createPainter(offCardTheme(config.theme), depth);
@@ -131,6 +131,7 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
       `  ${paint('faint', '─'.repeat(ruleWidth()))}`,
       `  ${status}`,
       `  ${keys}`,
+      ...(note ? [`  ${paint('accent', `✓ ${note}`)}`] : []),
       ...(config.credit ? [`  ${paint('faint', CREDIT_TEXT)}`] : []),
     ];
   };

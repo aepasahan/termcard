@@ -39,3 +39,14 @@ test('a hosted card\'s contact QR opens its termcard.dev page', () => {
   assert.equal(hosted.kind, 'contact');
   assert.ok(hosted.code.modules.length < vcard.code.modules.length);
 });
+
+test('npx termcard <name> prints what termcard.dev verified, like curl does', async () => {
+  const verified = { email: 'jane@example.com', domain: 'jane.dev', github: 'janedoe' };
+  const site = fakeSite(200, { handle: 'jane', config: { name: 'Jane Doe' }, verified });
+  const io = { stdout: sink(), stderr: sink(), fetch: site.fetch };
+  assert.equal(await cli(['jane', '--card', '--no-color'], io), 0);
+  assert.match(io.stdout.output, /✓ Verified by Termcard: email · jane\.dev · GitHub @janedoe/);
+  const plain = { stdout: sink(), stderr: sink(), fetch: fakeSite(200, { config: { name: 'Jane Doe' } }).fetch };
+  await cli(['jane', '--card'], plain);
+  assert.doesNotMatch(plain.stdout.output, /Verified/, 'nothing verified, no line');
+});

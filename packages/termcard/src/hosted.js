@@ -35,6 +35,12 @@ export async function fetchHostedCardData(name, fetchImpl = globalThis.fetch, { 
   return { config: normalizeConfig(data.config), verified };
 }
 
+/** "Verified by Termcard: email · acme.com · GitHub @jane", or '' — the same line termcard.dev prints for curl. */
+export function verifiedNote(verified = {}) {
+  const parts = [verified.email && 'email', verified.domain, verified.github && `GitHub @${verified.github}`, verified.npm && `npm ~${verified.npm}`].filter(Boolean);
+  return parts.length ? `Verified by Termcard: ${parts.join(' · ')}` : '';
+}
+
 const pickVerified = (v) => Object.fromEntries(['email', 'domain', 'github', 'npm']
   .filter((k) => typeof v[k] === 'string' && v[k].length <= 254)
   .map((k) => [k, v[k]]));
