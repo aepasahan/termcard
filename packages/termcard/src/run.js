@@ -37,7 +37,7 @@ const publicProfile = (config) => {
  * Runs a card from a normalized config.
  * @returns {Promise<number>} process exit code
  */
-export async function run(config, { argv = process.argv.slice(2), env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr, packageName, contactUrl } = {}) {
+export async function run(config, { argv = process.argv.slice(2), env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr, packageName, contactUrl, note = '' } = {}) {
   let flags;
   try {
     ({ values: flags } = parseArgs({
@@ -72,11 +72,13 @@ export async function run(config, { argv = process.argv.slice(2), env = process.
   const hasMenu = config.menu.enabled && buildMenu(config, lang, createTranslator(lang, config.strings)).length > 0;
   const interactive = hasMenu && !flags.card && stdin.isTTY && stdout.isTTY && typeof stdin.setRawMode === 'function';
   if (!interactive) {
-    const credit = config.credit ? `${toAnsi([[{ text: `  ${CREDIT_TEXT}`, role: 'faint' }]], config.theme, depth)}\n\n` : '';
-    stdout.write(`\n${toAnsi(layoutCard(config, lang, { columns: stdout.columns }), config.theme, depth)}\n\n${credit}`);
+    // A card hosted on termcard.dev says what Termcard verified about it (`note`), above the credit.
+    const verified = note ? `${toAnsi([[{ text: `  ✓ ${note}`, role: 'accent' }]], config.theme, depth)}\n` : '';
+    const credit = config.credit ? `${toAnsi([[{ text: `  ${CREDIT_TEXT}`, role: 'faint' }]], config.theme, depth)}\n\n` : verified ? '\n' : '';
+    stdout.write(`\n${toAnsi(layoutCard(config, lang, { columns: stdout.columns }), config.theme, depth)}\n\n${verified}${credit}`);
     return 0;
   }
-  await runInteractive(config, { lang, depth, stdin, stdout, packageName, contactUrl });
+  await runInteractive(config, { lang, depth, stdin, stdout, packageName, contactUrl, note });
   return 0;
 }
 

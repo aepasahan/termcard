@@ -4,6 +4,13 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.14.2, create-termcard 1.14.2 — 2026-12-09
+
+### termcard
+- **Hosted cards:** `npx termcard <name>` shows what termcard.dev verified about the card
+  (*✓ Verified by Termcard: email · acme.com · GitHub @jane*), under the card and in the menu's footer,
+  the same line `curl -L termcard.dev/<name>` prints.
+
 ## termcard 1.14.1, create-termcard 1.14.1 — 2026-12-09
 
 Statistics for cards hosted on termcard.dev.
