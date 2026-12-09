@@ -1,0 +1,14 @@
+# Cloudflare Workers configuration for og.termcard.dev, the link-preview images of Termcard cards.
+# Deploy: npx wrangler deploy --config og-proxy/wrangler.toml (or the "Deploy remote MCP" workflow).
+name = "termcard-og"
+main = "worker.js"
+compatibility_date = "2025-10-01"
+
+# Deploying creates the DNS record for this custom domain in the termcard.dev zone.
+workers_dev = true
+routes = [
+  { pattern = "og.termcard.dev", custom_domain = true },
+]
+
+[observability]
+enabled = false
