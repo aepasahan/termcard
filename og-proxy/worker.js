@@ -9,8 +9,9 @@
 //   ….square.png               the 800×800 version (WhatsApp)
 //   ?v=<version>               changes when the card changes
 //
-// Nothing is stored here. While X previews are being debugged, the crawler's User-Agent is passed on to
-// termcard.dev (x-original-user-agent) so its crawler log shows who fetched the image.
+//   &lang=<code>               the language the contact page was shown in
+//
+// Images are cached at Cloudflare's edge for a day; the ?v= in the URL changes when the card does.
 
 const ORIGIN = 'https://termcard.dev';
 const FALLBACK = `${ORIGIN}/og.png?v=32`;
@@ -38,11 +39,10 @@ async function image(request) {
   upstream.searchParams.set(npm ? 'name' : 'handle', name);
   if (square) upstream.searchParams.set('size', 'square');
   upstream.searchParams.set('v', url.searchParams.get('v') ?? '1');
-  const ua = request.headers.get('user-agent') ?? '';
-  // While debugging: crawlers skip termcard.dev's cache, so each of their fetches shows in its log.
-  if (/bot|whatsapp|facebookexternalhit|preview/i.test(ua)) upstream.searchParams.set('_', String(Date.now()));
-  let res = await fetch(upstream, { headers: { 'user-agent': 'termcard-og/1.0', 'x-original-user-agent': ua.slice(0, 200) }, redirect: 'manual' });
-  let maxAge = 3600;
+  const lang = url.searchParams.get('lang');
+  if (lang && /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(lang)) upstream.searchParams.set('lang', lang);
+  let res = await fetch(upstream, { headers: { 'user-agent': 'termcard-og/1.0' }, redirect: 'manual' });
+  let maxAge = 86400;
   if (res.status !== 200) {
     // Unknown or paused card: Termcard's own image.
     res = await fetch(FALLBACK);
@@ -53,11 +53,18 @@ async function image(request) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env, ctx) {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     }
-    const res = await image(request);
+    // Cached at the edge by URL (a GET key, so HEAD is answered from it too).
+    const key = new Request(request.url, { method: 'GET' });
+    const cache = globalThis.caches?.default;
+    let res = cache ? await cache.match(key) : null;
+    if (!res) {
+      res = await image(request);
+      if (cache && res.status === 200) ctx?.waitUntil?.(cache.put(key, res.clone()));
+    }
     return request.method === 'HEAD' ? new Response(null, { status: res.status, headers: res.headers }) : res;
   },
 };
