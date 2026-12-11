@@ -1,7 +1,7 @@
 {
   "name": "create-termcard",
   "version": "1.17.0",
-  "description": "Create and publish your terminal business card: npm create termcard",
+  "description": "Create your business card for people and AI agents and publish it: npm create termcard",
   "type": "module",
   "bin": {
     "create-termcard": "bin/create-termcard.js"
@@ -37,6 +37,6 @@
     "url": "git+https://github.com/aepasahan/termcard.git",
     "directory": "packages/create-termcard"
   },
-  "homepage": "https://github.com/aepasahan/termcard#readme",
+  "homepage": "https://termcard.dev/build",
   "bugs": "https://github.com/aepasahan/termcard/issues"
 }
