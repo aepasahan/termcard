@@ -16,6 +16,23 @@
 const ORIGIN = 'https://termcard.dev';
 const FALLBACK = `${ORIGIN}/og.png?v=32`;
 const PATH = /^\/(c\/)?((?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]{0,213}?)(\.square)?\.png$/;
+// ?v= is a card's version (a number or a date stamp); &lang= a language code. Anything else is dropped, so
+// the cache can't be split with made-up parameters.
+const VERSION = /^[0-9a-z.-]{1,32}$/i;
+const LANG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
+
+/** The request reduced to what matters (path, v, lang): the cache key, and what is sent upstream. */
+function normalise(request) {
+  const url = new URL(request.url);
+  let path;
+  try { path = decodeURIComponent(url.pathname); } catch { return null; }
+  const clean = new URL(`${url.origin}${url.pathname}`);
+  const v = url.searchParams.get('v');
+  const lang = url.searchParams.get('lang');
+  if (v && VERSION.test(v)) clean.searchParams.set('v', v);
+  if (lang && LANG.test(lang)) clean.searchParams.set('lang', lang);
+  return { path, url: clean };
+}
 
 const headers = (type, length, maxAge) => ({
   'content-type': type,
@@ -26,13 +43,13 @@ const headers = (type, length, maxAge) => ({
   'x-content-type-options': 'nosniff',
 });
 
-async function image(request) {
-  const url = new URL(request.url);
+async function image(request, wanted) {
+  const url = wanted.url;
   if (url.pathname === '/robots.txt') {
     return new Response('User-agent: *\nAllow: /\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
   if (url.pathname === '/') return Response.redirect(ORIGIN, 302);
-  const match = PATH.exec(decodeURIComponent(url.pathname));
+  const match = PATH.exec(wanted.path);
   if (!match) return new Response('Not found', { status: 404 });
   const [, npm, name, square] = match;
   const upstream = new URL(`${ORIGIN}/api/og`);
@@ -40,13 +57,14 @@ async function image(request) {
   if (square) upstream.searchParams.set('size', 'square');
   upstream.searchParams.set('v', url.searchParams.get('v') ?? '1');
   const lang = url.searchParams.get('lang');
-  if (lang && /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(lang)) upstream.searchParams.set('lang', lang);
+  if (lang) upstream.searchParams.set('lang', lang);
   let res = await fetch(upstream, { headers: { 'user-agent': 'termcard-og/1.0' }, redirect: 'manual' });
   let maxAge = 86400;
   if (res.status !== 200) {
     // Unknown or paused card: Termcard's own image.
     res = await fetch(FALLBACK);
     maxAge = 300;
+    if (res.status !== 200 || !(res.headers.get('content-type') ?? '').startsWith('image/')) return new Response('Not available', { status: 502 });
   }
   const body = await res.arrayBuffer();
   return new Response(body, { headers: headers('image/png', body.byteLength, maxAge) });
@@ -57,12 +75,14 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     }
-    // Cached at the edge by URL (a GET key, so HEAD is answered from it too).
-    const key = new Request(request.url, { method: 'GET' });
+    const wanted = normalise(request);
+    if (!wanted) return new Response('Not found', { status: 404 });
+    // Cached at the edge by the normalised URL (a GET key, so HEAD is answered from it too).
+    const key = new Request(wanted.url.toString(), { method: 'GET' });
     const cache = globalThis.caches?.default;
     let res = cache ? await cache.match(key) : null;
     if (!res) {
-      res = await image(request);
+      res = await image(request, wanted);
       if (cache && res.status === 200) ctx?.waitUntil?.(cache.put(key, res.clone()));
     }
     return request.method === 'HEAD' ? new Response(null, { status: res.status, headers: res.headers }) : res;
