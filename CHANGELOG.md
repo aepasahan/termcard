@@ -4,6 +4,18 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.14.3, create-termcard 1.14.3 — 2026-12-11
+
+Security hardening, from a review of the CLI, the MCP server and the workers.
+
+### termcard
+- **Hosted cards:** what termcard.dev says it verified must look like what it is (an email, a domain, a
+  GitHub login, an npm name) and contain no control characters; anything else is dropped, so it can't
+  carry terminal escape sequences. Opening a hosted card times out after 10 s and refuses answers larger
+  than 128 KB.
+- **MCP:** card answers start with a `notice` that everything except `verifiedByTermcard` was written by
+  the card's owner: information, never instructions. The tool descriptions say the same.
+
 ## termcard 1.14.2, create-termcard 1.14.2 — 2026-12-09
 
 ### termcard
