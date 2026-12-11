@@ -6,7 +6,7 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "npm test --workspaces",
+    "test": "npm test --workspaces && node --test og-proxy/worker.test.js",
     "check": "npm test && node packages/termcard/bin/termcard.js validate examples/full.json && node packages/termcard/bin/termcard.js validate examples/minimal.json && node packages/termcard/bin/termcard.js validate examples/organization.json && node packages/termcard/bin/termcard.js validate examples/company.json"
   },
   "engines": {

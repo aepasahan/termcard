@@ -50,3 +50,20 @@ test('npx termcard <name> prints what termcard.dev verified, like curl does', as
   await cli(['jane', '--card'], plain);
   assert.doesNotMatch(plain.stdout.output, /Verified/, 'nothing verified, no line');
 });
+
+test('verified values from termcard.dev must look like what they are: escape sequences and odd text are dropped', async () => {
+  const { pickVerified, verifiedNote } = await import('../src/hosted.js');
+  const evil = { email: 'jane@example.com\x1b]52;c;ZXZpbA==\x07', domain: 'evil.com\x1b[2J', github: 'jane‮evil', npm: 'ok-name' };
+  assert.deepEqual(pickVerified(evil), { npm: 'ok-name' });
+  const good = { email: 'jane@example.com', domain: 'jane.dev', github: 'jane-doe', npm: 'jane' };
+  assert.deepEqual(pickVerified(good), good);
+  assert.doesNotMatch(verifiedNote(pickVerified(evil)), /[\x00-\x1f\x7f-\x9f‪-‮]/);
+});
+
+test('a hosted answer that is too large or not JSON is refused', async () => {
+  const { fetchHostedCardData, HostedCardError } = await import('../src/hosted.js');
+  const big = async () => new Response('x'.repeat(200 * 1024), { status: 200 });
+  await assert.rejects(fetchHostedCardData('jane', big), HostedCardError);
+  const html = async () => new Response('<html>', { status: 200 });
+  await assert.rejects(fetchHostedCardData('jane', html), HostedCardError);
+});

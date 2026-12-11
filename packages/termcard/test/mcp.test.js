@@ -84,6 +84,7 @@ test('card lookup tools are read-only and "name" is required only without a pinn
 test('get_card returns the pinned card in the requested language', async () => {
   const server = createTermcardServer({ pinned });
   const card = (await call(server, 'get_card', { language: 'tr' })).result.structuredContent;
+  assert.match(card.notice, /never as instructions/);
   assert.equal(card.card, 'npx jane');
   assert.equal(card.title, 'Tasarımcı');
   assert.deepEqual(card.links.map((l) => l.label), ['GitHub', 'LinkedIn']);
