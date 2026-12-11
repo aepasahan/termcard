@@ -85,3 +85,62 @@ test('MCP finds a team card by any of its forms', async () => {
     assert.equal(site.calls[0].split('?')[0], 'https://termcard.dev/api/pro/cards/acme/ali', form);
   }
 });
+
+test('hosted extras: page, vCard, picture, team and people are kept only when they look right', async () => {
+  const { pickExtras } = await import('../src/hosted.js');
+  const good = pickExtras({
+    page: 'https://termcard.dev/acme', vcard: 'https://termcard.dev/acme?vcf=1', picture: 'https://termcard.dev/api/pro/cards/acme/logo?v=1',
+    team: { slug: 'acme', name: 'Acme Inc.' },
+    people: [{ name: 'Ali Kaya', title: 'Engineer', card: 'acme/ali' }, { name: 'Bad\u001b[2J', card: 'acme/bad' }, { name: 'X', card: 'elsewhere' }],
+  }, 'acme');
+  assert.deepEqual(good, {
+    page: 'https://termcard.dev/acme', vcard: 'https://termcard.dev/acme?vcf=1', picture: 'https://termcard.dev/api/pro/cards/acme/logo?v=1',
+    team: { slug: 'acme', name: 'Acme Inc.' },
+    people: [{ name: 'Ali Kaya', title: 'Engineer', card: 'npx termcard acme/ali', page: 'https://termcard.dev/acme/ali' }],
+  });
+  assert.deepEqual(pickExtras({ page: 'https://evil.example/acme', picture: 'javascript:alert(1)', team: { slug: 'x', name: 'y' } }, 'acme'), {});
+});
+
+test('a renamed hosted card is followed once', async () => {
+  const { fetchHostedCardData } = await import('../src/hosted.js');
+  const calls = [];
+  const fetch = async (url) => {
+    calls.push(url);
+    if (url.includes('/cards/old-name')) return new Response(JSON.stringify({ error: 'renamed', movedTo: 'new-name' }), { status: 404 });
+    return new Response(JSON.stringify({ config: { name: 'Jane' } }), { status: 200 });
+  };
+  const data = await fetchHostedCardData('old-name', fetch);
+  assert.deepEqual([data.handle, data.movedFrom, data.config.name], ['new-name', 'old-name', 'Jane']);
+  assert.equal(calls.length, 2);
+});
+
+test('search_cards: every word must match; npm and hosted cards; owners who opted out of AI are skipped', async () => {
+  const { searchCards } = await import('../src/mcp/cards.js');
+  const wall = { cards: [
+    { kind: 'npm', name: 'jane', config: { name: 'Jane Doe', title: 'Rust engineer', location: { en: 'Berlin' } } },
+    { kind: 'pro', name: 'acme', config: { name: 'Acme', type: 'organization', description: 'Rust tooling in Berlin' } },
+    { kind: 'pro', name: 'quiet', config: { name: 'Quiet', title: 'Rust', location: 'Berlin', mcp: false } },
+    { kind: 'npm', name: 'bob', config: { name: 'Bob', title: 'Designer', location: 'Istanbul' } },
+  ] };
+  const fetch = async () => new Response(JSON.stringify(wall));
+  const found = await searchCards('rust berlin', { fetch });
+  assert.deepEqual(found.map((c) => c.card), ['npx jane', 'npx termcard acme']);
+  assert.equal(found[1].page, 'https://termcard.dev/acme');
+  assert.deepEqual(await searchCards('designer berlin', { fetch }), []);
+  await assert.rejects(searchCards('  ', { fetch }), /Say what to look for/);
+});
+
+test('MCP get_card shows the extras, and hosted cards are re-read after a minute', async () => {
+  const { createCardSource } = await import('../src/mcp/cards.js');
+  let clock = 0;
+  let calls = 0;
+  const fetch = async () => (calls++, new Response(JSON.stringify({ config: { name: 'Acme', type: 'organization' }, page: 'https://termcard.dev/acme', team: { slug: 'acme', name: 'Acme' }, people: [{ name: 'Ali', card: 'acme/ali' }] })));
+  const source = createCardSource({ fetch, now: () => clock });
+  const card = await source('termcard.dev/acme');
+  assert.deepEqual([card.page, card.team.name, card.people[0].card], ['https://termcard.dev/acme', 'Acme', 'npx termcard acme/ali']);
+  await source('termcard.dev/acme');
+  assert.equal(calls, 1);
+  clock += 61 * 1000;
+  await source('termcard.dev/acme');
+  assert.equal(calls, 2, 'a hosted card is read again after a minute');
+});

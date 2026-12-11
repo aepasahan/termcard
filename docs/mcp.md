@@ -135,6 +135,11 @@ as `io.github.aepasahan/termcard`.
 | `list_open_roles` | An organization's open roles: title, location, remote, type, salary, description, date posted and how to apply. Read-only. |
 | `get_vcard` | The contact details as a vCard, ready for an address book. |
 | `compose_email` | A draft email as a `mailto:` link. **Nothing is sent** — you open, review and send it. |
+| `search_cards` | Finds people and organizations on the public [card wall](https://termcard.dev/wall) by skill, role, place or name. Only cards their owners listed. Read-only. (Not offered by a server pinned to one card.) |
+
+Cards hosted on termcard.dev work everywhere a card name does: `jane`, `termcard.dev/jane`, `npx termcard jane`, and
+a colleague's card in a company team, `acme/ali`. For them `get_card` also gives the contact page, vCard and picture
+links, what Termcard verified (`verifiedByTermcard`), the team, and, for a company card, its `people`.
 
 ### Creating a card
 

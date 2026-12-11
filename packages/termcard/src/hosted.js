@@ -27,7 +27,7 @@ export async function fetchHostedCard(name, fetchImpl = globalThis.fetch) {
  * The hosted card and what termcard.dev verified about it: { config, verified }. `verified` lists the
  * details Termcard checked belong to the card's owner ({ email?, domain?, github?, npm? }).
  */
-export async function fetchHostedCardData(name, fetchImpl = globalThis.fetch, { via } = {}) {
+export async function fetchHostedCardData(name, fetchImpl = globalThis.fetch, { via, follow = true } = {}) {
   let res;
   try {
     // `via` tells the owner's statistics where the open came from (an AI assistant, through MCP); nothing else is sent.
@@ -35,7 +35,15 @@ export async function fetchHostedCardData(name, fetchImpl = globalThis.fetch, { 
   } catch {
     throw new HostedCardError(`Could not reach termcard.dev to open ${name}. Check your connection and try again.`);
   }
-  if (res.status === 404) throw new HostedCardError(`There is no card called "${name}" on termcard.dev.\nLooking for a card on npm? Run: npx ${name}`);
+  if (res.status === 404) {
+    // A card renamed in the last 30 days: termcard.dev names its new name; follow it once.
+    const moved = await res.json().catch(() => ({}));
+    if (follow && typeof moved.movedTo === 'string' && HOSTED_NAME.test(moved.movedTo) && moved.movedTo !== name) {
+      const data = await fetchHostedCardData(moved.movedTo, fetchImpl, { via, follow: false });
+      return { ...data, movedFrom: name, handle: moved.movedTo };
+    }
+    throw new HostedCardError(`There is no card called "${name}" on termcard.dev.\nLooking for a card on npm? Run: npx ${name}`);
+  }
   if (res.status === 410) throw new HostedCardError(`The card "${name}" is paused.`);
   if (!res.ok) throw new HostedCardError(`termcard.dev could not open ${name} right now (${res.status}). Please try again.`);
   const raw = await res.text().catch(() => '');
@@ -43,13 +51,37 @@ export async function fetchHostedCardData(name, fetchImpl = globalThis.fetch, { 
   let data;
   try { data = JSON.parse(raw); } catch { throw new HostedCardError(`termcard.dev sent an answer for ${name} that isn't a card. Please try again.`); }
   const verified = data.verified && typeof data.verified === 'object' ? pickVerified(data.verified) : {};
-  return { config: normalizeConfig(data.config), verified };
+  return { config: normalizeConfig(data.config), verified, handle: name, ...pickExtras(data, name) };
 }
 
 /** "Verified by Termcard: email · acme.com · GitHub @jane", or '' — the same line termcard.dev prints for curl. */
 export function verifiedNote(verified = {}) {
   const parts = [verified.email && 'email', verified.domain, verified.github && `GitHub @${verified.github}`, verified.npm && `npm ~${verified.npm}`].filter(Boolean);
   return parts.length ? `Verified by Termcard: ${parts.join(' · ')}` : '';
+}
+
+// Links termcard.dev gives about a card (its page, vCard and picture), its team and, for a company card, its
+// people. Each is checked: links must be termcard.dev addresses of this card, text has no control characters.
+const SITE_URL = /^https:\/\/termcard\.dev\/[a-z0-9/?=&._%-]{1,200}$/;
+const cleanText = (v, n) => (typeof v === 'string' && v.length <= n && sanitize(v) === v.trim() && v.trim() ? v.trim() : null);
+export function pickExtras(data, name) {
+  const out = {};
+  const own = (url) => typeof url === 'string' && SITE_URL.test(url) && (url === `${HOSTED_SITE}/${name}` || url.startsWith(`${HOSTED_SITE}/${name}?`) || url.startsWith(`${HOSTED_SITE}/api/pro/cards/${name}/logo`));
+  if (own(data.page)) out.page = data.page;
+  if (own(data.vcard)) out.vcard = data.vcard;
+  if (own(data.picture)) out.picture = data.picture;
+  if (data.team && typeof data.team === 'object' && HOSTED_NAME.test(String(data.team.slug)) && cleanText(data.team.name, 80)) {
+    out.team = { slug: data.team.slug, name: cleanText(data.team.name, 80) };
+  }
+  if (Array.isArray(data.people)) {
+    out.people = data.people.slice(0, 500).flatMap((p) => {
+      const card = typeof p?.card === 'string' && HOSTED_NAME.test(p.card) && p.card.includes('/') ? p.card : null;
+      const nameText = cleanText(p?.name, 80);
+      if (!card || !nameText) return [];
+      return [{ name: nameText, ...(cleanText(p.title, 120) ? { title: cleanText(p.title, 120) } : {}), card: `npx termcard ${card}`, page: `${HOSTED_SITE}/${card}` }];
+    });
+  }
+  return out;
 }
 
 // What termcard.dev verified is shown as is in the terminal and to AI assistants, so each value must be
