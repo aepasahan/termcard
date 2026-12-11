@@ -54,7 +54,10 @@ const host = (url) => new URL(url).host.replace(/^www\./, '');
  * The menu's entries. Options: { packageName, contactUrl } for the contact QR code; { now } is the
  * time that "Posted 2 days ago" is measured from (tests pass a fixed one).
  */
-export function buildMenu(config, lang, t, sys = offline, { packageName, contactUrl, now } = {}) {
+// A colleague's card in a Termcard Team (a company card's People list links to them): opened in place.
+const TEAM_CARD_URL = /^https:\/\/termcard\.dev\/([a-z0-9][a-z0-9-]{1,30}[a-z0-9]\/[a-z0-9][a-z0-9-]{0,30}[a-z0-9])\/?$/;
+
+export function buildMenu(config, lang, t, sys = offline, { packageName, contactUrl, now, openCard } = {}) {
   const icon = (key, link) => iconFor(config.icons, key, link);
   const done = (ok, key, value) => ({ ok, status: t(key, { value }) });
   const browse = (url) => async () =>
@@ -232,7 +235,7 @@ export function buildMenu(config, lang, t, sys = offline, { packageName, contact
           items: section.items.map((item) => ({
             label: localize(item.label, lang),
             hint: localize(item.description, lang) || (item.url ? t('hint.link', { host: host(item.url) }) : ''),
-            ...(item.url && { run: browse(item.url) }),
+            ...(item.url && { run: openCard && TEAM_CARD_URL.test(item.url) ? () => openCard(item.url.match(TEAM_CARD_URL)[1]) : browse(item.url) }),
           })),
         },
       }),
