@@ -1,7 +1,7 @@
 {
   "name": "termcard",
   "version": "1.17.0",
-  "description": "Interactive business cards for the terminal — npx yourname",
+  "description": "Your business card, for people and AI agents: open it with npx yourname, in 32 languages, read by AI assistants through MCP",
   "mcpName": "io.github.aepasahan/termcard",
   "type": "module",
   "exports": {
@@ -50,6 +50,6 @@
     "url": "git+https://github.com/aepasahan/termcard.git",
     "directory": "packages/termcard"
   },
-  "homepage": "https://github.com/aepasahan/termcard#readme",
+  "homepage": "https://termcard.dev",
   "bugs": "https://github.com/aepasahan/termcard/issues"
 }
