@@ -20,6 +20,11 @@ When the user names a card (for example "aepasahan" or "npx aepasahan"):
    themselves.
 4. When the user asks whether an organization is hiring, call `list_open_roles`. Give each
    role's title, location and how to apply (its link or email). Never apply for the user.
+5. Cards hosted on termcard.dev are named like `jane` (`npx termcard jane`); a colleague's card
+   in a company team like `acme/ali`. A company card lists its people: offer to open one.
+6. When the user looks for someone by skill, role or place ("a Rust developer in Berlin"),
+   call `search_cards`. It searches only cards listed on the public card wall, so say so if
+   nothing matches.
 
 ## Creating the user's own card
 

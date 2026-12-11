@@ -16,6 +16,7 @@ import { gunzipSync } from 'node:zlib';
 import { normalizeConfig, ConfigError } from '../config/schema.js';
 import { ToolError } from './protocol.js';
 import { fetchHostedCardData, HostedCardError, HOSTED_NAME } from '../hosted.js';
+import { sanitize } from '../text.js';
 
 const REGISTRY = 'https://registry.npmjs.org';
 const MAX_BYTES = 64 * 1024; // card.config.json and registry metadata
@@ -97,13 +98,56 @@ export async function fetchCard(packageName, fetchImpl = globalThis.fetch) {
 /** A card hosted on termcard.dev. Returns { config, packageName, command, hosted, verified }. */
 export async function fetchHosted(name, fetchImpl = globalThis.fetch) {
   try {
-    const { config, verified } = await fetchHostedCardData(name, fetchImpl, { via: 'mcp' });
-    return { config, packageName: name, command: `npx termcard ${name}`, hosted: true, verified };
+    const { config, verified, handle = name, movedFrom, page, vcard, picture, team, people } = await fetchHostedCardData(name, fetchImpl, { via: 'mcp' });
+    return { config, packageName: handle, command: `npx termcard ${handle}`, hosted: true, verified, movedFrom, page, vcard, picture, team, people };
   } catch (error) {
     if (error instanceof HostedCardError) throw new ToolError(error.message.split('\n')[0]);
     if (error instanceof ConfigError) throw new ToolError(`The card "${name}" has an invalid configuration.`);
     throw error;
   }
+}
+
+/**
+ * Searches the Termcard card wall (termcard.dev/wall): the cards their owners chose to list publicly.
+ * Every word of the query must appear in the card's name, title, tagline, organization, location or
+ * description. Returns up to `limit` matches, each with how to open it.
+ */
+export async function searchCards(query, { fetch: fetchImpl = globalThis.fetch, limit = 10 } = {}) {
+  const words = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  if (!words.length) throw new ToolError('Say what to look for: a skill, a role, a place or a name.');
+  let res;
+  try {
+    res = await fetchImpl('https://termcard.dev/api/wall', { headers: { accept: 'application/json', 'user-agent': 'termcard-mcp' }, signal: AbortSignal.timeout(8000) });
+  } catch {
+    throw new ToolError('Could not reach termcard.dev to search the card wall. Try again in a minute.');
+  }
+  if (!res.ok) throw new ToolError(`termcard.dev could not search the card wall right now (${res.status}).`);
+  const raw = await res.text();
+  if (raw.length > 2 * 1024 * 1024) throw new ToolError('The card wall answer was too large.');
+  let cards;
+  try { cards = JSON.parse(raw).cards; } catch { throw new ToolError('The card wall answer could not be read.'); }
+  if (!Array.isArray(cards)) return [];
+  const text = (v) => (v == null ? '' : typeof v === 'string' ? v : typeof v === 'object' ? Object.values(v).filter((x) => typeof x === 'string').join(' ') : '');
+  const out = [];
+  for (const entry of cards) {
+    const c = entry?.config;
+    if (!c || typeof c !== 'object' || c.mcp === false) continue;
+    const hay = [c.name, c.title, c.tagline, c.organization, c.location, c.address, c.description, c.status].map(text).join(' ').toLowerCase();
+    if (!words.every((w) => hay.includes(w))) continue;
+    const name = String(entry.name ?? '');
+    const hosted = entry.kind === 'pro';
+    if (hosted ? !HOSTED_NAME.test(name) : !/^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/.test(name)) continue;
+    out.push({
+      name: sanitize(String(c.name ?? '')).slice(0, 80),
+      title: sanitize(text(c.title)).slice(0, 120) || undefined,
+      organization: sanitize(text(c.organization)).slice(0, 80) || undefined,
+      location: sanitize(text(c.location)).slice(0, 80) || undefined,
+      card: hosted ? `npx termcard ${name}` : `npx ${name}`,
+      page: hosted ? `https://termcard.dev/${name}` : `https://termcard.dev/c/${name}`,
+    });
+    if (out.length >= limit) break;
+  }
+  return out;
 }
 
 const HOSTED_FORM = /^(?:https?:\/\/)?(?:www\.)?termcard\.dev\/([a-z0-9-]+(?:\/[a-z0-9-]+)?)\/?$|^(?:npx\s+)?termcard\s+([a-z0-9-]+(?:\/[a-z0-9-]+)?)$/;
@@ -135,6 +179,8 @@ export async function lookupCard(wanted, fetchImpl = globalThis.fetch) {
 // Looked-up cards are kept briefly, so updates to a card show up and memory stays bounded
 // on a long-running (remote) server.
 const CACHE_TTL_MS = 10 * 60 * 1000;
+// Hosted cards change, pause or close (a colleague leaves a team) from one moment to the next: a minute.
+const HOSTED_TTL_MS = 60 * 1000;
 const CACHE_MAX = 200;
 
 export function createCardSource({ pinned, fetch: fetchImpl = globalThis.fetch, now = Date.now } = {}) {
@@ -145,7 +191,9 @@ export function createCardSource({ pinned, fetch: fetchImpl = globalThis.fetch, 
     cache.delete(wanted);
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value); // oldest first
     const card = lookupCard(wanted, fetchImpl).catch((e) => (cache.delete(wanted), Promise.reject(e)));
-    cache.set(wanted, { card, expires: now() + CACHE_TTL_MS });
+    const entry2 = { card, expires: now() + CACHE_TTL_MS };
+    cache.set(wanted, entry2);
+    card.then((c) => { if (c?.hosted) entry2.expires = now() + HOSTED_TTL_MS; }, () => {});
     return card;
   };
   return async (name) => {

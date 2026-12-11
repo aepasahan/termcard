@@ -58,6 +58,10 @@
       "description": "Draft an email to the person as a mailto: link. Nothing is sent."
     },
     {
+      "name": "search_cards",
+      "description": "Search the public Termcard card wall by skill, role, place or name."
+    },
+    {
       "name": "list_card_options",
       "description": "Explain what a card can contain: fields, themes, icons, languages."
     },

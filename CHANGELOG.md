@@ -4,6 +4,21 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.16.0, create-termcard 1.16.0 — 2026-12-11
+
+MCP: finding people, and everything a hosted card now offers.
+
+### termcard
+- **MCP `search_cards`:** finds people and organizations on the public card wall (termcard.dev/wall) by
+  skill, role, place or name ("rust berlin"). Only cards their owners listed; read-only. Offered by the
+  general servers (mcp.termcard.dev, `npx termcard mcp`), not by a server pinned to one card.
+- **MCP `get_card` for hosted cards:** the contact page, vCard and picture links, the card's team, and a
+  company card's `people` (each with `npx termcard acme/ali`). Every value is checked before it is used.
+- **Renamed cards:** a hosted card renamed in the last 30 days is found under its old name too
+  (`renamedFrom` tells the assistant).
+- **Fresher hosted cards:** the MCP server re-reads a hosted card after a minute (it was ten), so a
+  paused card or a colleague who left a team shows up at once.
+
 ## termcard 1.15.0, create-termcard 1.15.0 — 2026-12-11
 
 Termcard Team: a card for every colleague.
