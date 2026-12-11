@@ -4,6 +4,16 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.15.0, create-termcard 1.15.0 — 2026-12-11
+
+Termcard Team: a card for every colleague.
+
+### termcard
+- **Team cards:** `npx termcard acme/ali` opens a colleague's card in a Termcard Team (hosted at
+  termcard.dev/acme/ali, in the company's brand).
+- **MCP:** `get_card` and the other tools find team cards by `acme/ali`, `termcard.dev/acme/ali` or
+  `npx termcard acme/ali`.
+
 ## termcard 1.14.3, create-termcard 1.14.3 — 2026-12-11
 
 Security hardening, from a review of the CLI, the MCP server and the workers.

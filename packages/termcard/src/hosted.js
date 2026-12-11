@@ -11,8 +11,11 @@ import { isEmail } from './config/checker.js';
 const MAX_RESPONSE = 128 * 1024;
 
 export const HOSTED_SITE = 'https://termcard.dev';
-/** A Pro card's name: 3 to 32 lowercase letters, digits and dashes. */
-export const HOSTED_NAME = /^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$/;
+/**
+ * A card hosted on termcard.dev: a Pro card's name (3 to 32 lowercase letters, digits and dashes), or a
+ * colleague's card in a Termcard Team, "<team>/<name>" (acme/ali).
+ */
+export const HOSTED_NAME = /^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])(?:\/[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9]))?$/;
 
 export class HostedCardError extends Error {}
 

@@ -32,3 +32,9 @@ test('a fallback that is not an image is not served or cached', async () => {
   assert.equal((await res).status, 502);
   assert.equal(store.size, 0);
 });
+
+test('a colleague card in a team: /acme/ali.png asks for handle=acme/ali', async () => {
+  const { calls, res } = run('https://og.termcard.dev/acme/ali.square.png?v=3', png);
+  assert.equal((await res).status, 200);
+  assert.equal(calls[0], 'https://termcard.dev/api/og?handle=acme%2Fali&size=square&v=3');
+});

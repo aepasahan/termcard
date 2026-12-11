@@ -106,13 +106,15 @@ export async function fetchHosted(name, fetchImpl = globalThis.fetch) {
   }
 }
 
-const HOSTED_FORM = /^(?:https?:\/\/)?(?:www\.)?termcard\.dev\/([a-z0-9-]+)\/?$|^(?:npx\s+)?termcard\s+([a-z0-9-]+)$/;
+const HOSTED_FORM = /^(?:https?:\/\/)?(?:www\.)?termcard\.dev\/([a-z0-9-]+(?:\/[a-z0-9-]+)?)\/?$|^(?:npx\s+)?termcard\s+([a-z0-9-]+(?:\/[a-z0-9-]+)?)$/;
 const NOT_ON_NPM = /^There is no npm package called|is not a Termcard business card/;
 
 /** Finds a card by what the user typed: a hosted form, an npm name, or a hosted name npm doesn't have. */
 export async function lookupCard(wanted, fetchImpl = globalThis.fetch) {
   const hosted = wanted.match(HOSTED_FORM);
   if (hosted) return fetchHosted(hosted[1] ?? hosted[2], fetchImpl);
+  // "acme/ali" is a colleague's card in a Termcard Team (npm names with a slash start with @).
+  if (wanted.includes('/') && !wanted.startsWith('@') && HOSTED_NAME.test(wanted)) return fetchHosted(wanted, fetchImpl);
   try {
     return await fetchCard(wanted, fetchImpl);
   } catch (error) {

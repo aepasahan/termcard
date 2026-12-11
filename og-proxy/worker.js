@@ -6,6 +6,7 @@
 //
 //   /c/<npm name>.png          a card on npm          (termcard.dev/c/<name>)
 //   /<handle>.png              a Termcard Pro card    (termcard.dev/<handle>, custom domains)
+//   /<team>/<name>.png         a colleague's card in a Termcard Team (termcard.dev/<team>/<name>)
 //   ….square.png               the 800×800 version (WhatsApp)
 //   ?v=<version>               changes when the card changes
 //
@@ -16,6 +17,7 @@
 const ORIGIN = 'https://termcard.dev';
 const FALLBACK = `${ORIGIN}/og.png?v=32`;
 const PATH = /^\/(c\/)?((?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]{0,213}?)(\.square)?\.png$/;
+const TEAM_PATH = /^\/([a-z0-9][a-z0-9-]{1,30}[a-z0-9]\/[a-z0-9][a-z0-9-]{0,30}[a-z0-9])(\.square)?\.png$/;
 // ?v= is a card's version (a number or a date stamp); &lang= a language code. Anything else is dropped, so
 // the cache can't be split with made-up parameters.
 const VERSION = /^[0-9a-z.-]{1,32}$/i;
@@ -49,7 +51,8 @@ async function image(request, wanted) {
     return new Response('User-agent: *\nAllow: /\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
   if (url.pathname === '/') return Response.redirect(ORIGIN, 302);
-  const match = PATH.exec(wanted.path);
+  const team = TEAM_PATH.exec(wanted.path);
+  const match = team ? [null, undefined, team[1], team[2]] : PATH.exec(wanted.path);
   if (!match) return new Response('Not found', { status: 404 });
   const [, npm, name, square] = match;
   const upstream = new URL(`${ORIGIN}/api/og`);

@@ -67,3 +67,21 @@ test('a hosted answer that is too large or not JSON is refused', async () => {
   const html = async () => new Response('<html>', { status: 200 });
   await assert.rejects(fetchHostedCardData('jane', html), HostedCardError);
 });
+
+test('npx termcard acme/ali opens a colleague\'s card in a Termcard Team', async () => {
+  const site = fakeSite(200, { handle: 'acme/ali', config: { name: 'Ali Kaya', title: 'Engineer', organization: 'Acme' } });
+  const io = { stdout: sink(), stderr: sink(), fetch: site.fetch };
+  assert.equal(await cli(['acme/ali', '--card'], io), 0);
+  assert.deepEqual(site.calls, ['https://termcard.dev/api/pro/cards/acme/ali']);
+  assert.match(io.stdout.output, /A L I[\s\S]*Engineer/);
+});
+
+test('MCP finds a team card by any of its forms', async () => {
+  const { lookupCard } = await import('../src/mcp/cards.js');
+  for (const form of ['acme/ali', 'termcard.dev/acme/ali', 'https://termcard.dev/acme/ali/', 'npx termcard acme/ali']) {
+    const site = fakeSite(200, { handle: 'acme/ali', config: { name: 'Ali Kaya' } });
+    const card = await lookupCard(form, site.fetch);
+    assert.equal(card.config.name, 'Ali Kaya', form);
+    assert.equal(site.calls[0].split('?')[0], 'https://termcard.dev/api/pro/cards/acme/ali', form);
+  }
+});
