@@ -293,3 +293,22 @@ test('the job detail view is styled like the card and wraps to its width', async
   const cardWidth = displayWidth(plainFrames[0].split('\n').find((l) => l.includes('╭')));
   for (const l of plainDetail.split('\n').filter((x) => /pipeline|Rust|slow things/.test(x))) assert.ok(displayWidth(l) <= cardWidth, l);
 });
+
+test('a company card\'s People open colleague cards in place; other section links open the browser', async () => {
+  const { buildMenu } = await import('../src/tui/actions.js');
+  const { createTranslator } = await import('../src/i18n/index.js');
+  const { normalizeConfig } = await import('../src/config/schema.js');
+  const config = normalizeConfig({ type: 'organization', name: 'Acme', sections: [{ title: 'People (2)', items: [
+    { label: 'Ali Kaya', description: 'Engineer', url: 'https://termcard.dev/acme/ali' },
+    { label: 'Blog', url: 'https://acme.com/blog' },
+  ] }] });
+  const opened = [];
+  const browsed = [];
+  const sys = { openExternal: async (url) => (browsed.push(url), true), copyToClipboard: async () => true };
+  const menu = buildMenu(config, 'en', createTranslator('en', config.strings), sys, { openCard: async (handle) => (opened.push(handle), { card: { handle } }) });
+  const people = menu.find((e) => e.label === 'People (2)');
+  const { view } = await people.run();
+  assert.deepEqual(await view.items[0].run(), { card: { handle: 'acme/ali' } });
+  await view.items[1].run();
+  assert.deepEqual([opened, browsed], [['acme/ali'], ['https://acme.com/blog']]);
+});

@@ -18,6 +18,7 @@ import { CREDIT_TEXT } from '../render/credit.js';
 import { qrLines } from '../render/qr.js';
 import { displayWidth, stripAnsi, wrap } from '../text.js';
 import { buildMenu } from './actions.js';
+import { fetchHostedCardData, verifiedNote, HOSTED_SITE } from '../hosted.js';
 import * as system from '../system.js';
 import { Screen, rowsFor } from './screen.js';
 
@@ -26,10 +27,12 @@ export function offCardTheme(theme) {
   return theme.background && theme.background !== 'default' ? { ...theme, text: 'default' } : theme;
 }
 
-export function runInteractive(config, { lang: initialLang, depth, stdin, stdout, packageName, contactUrl, note = '' }) {
+export function runInteractive(config, { lang: initialLang, depth, stdin, stdout, packageName, contactUrl, note = '', fetch: fetchImpl = globalThis.fetch }) {
   // Everything painted here sits outside the card, on the terminal's own background. A text color
   // picked to stay readable on the card's background (dark on a light card) would not be readable here.
-  const paint = createPainter(offCardTheme(config.theme), depth);
+  let paint = createPainter(offCardTheme(config.theme), depth);
+  // Cards opened from this one (a company card's people): esc goes back to the one before.
+  const history = [];
   const screen = new Screen(stdout);
   const state = { lang: initialLang, stack: [], status: null };
   let card = [];
@@ -44,7 +47,17 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
     card = ['', ...toAnsi(top, config.theme, depth).split('\n')];
   };
 
-  const mainView = (index = 0) => ({ kind: 'main', entries: buildMenu(config, state.lang, t, system, { packageName, contactUrl }), index });
+  const mainView = (index = 0) => ({ kind: 'main', entries: buildMenu(config, state.lang, t, system, { packageName, contactUrl, openCard: loadCard }), index });
+
+  /** Loads a colleague's card from termcard.dev for the menu: opened in place, or a status saying why not. */
+  async function loadCard(handle) {
+    try {
+      const data = await fetchHostedCardData(handle, fetchImpl);
+      return { card: { config: data.config, packageName: undefined, contactUrl: `${HOSTED_SITE}/${data.handle ?? handle}?qr=1`, note: verifiedNote(data.verified) } };
+    } catch (error) {
+      return { ok: false, status: String(error?.message ?? error).split('\n')[0] };
+    }
+  }
   const backEntry = () => ({ label: t('action.back'), hint: t('hint.back'), back: true });
   // In a view whose entries have icons, Back gets one too (as on the web).
   const withBack = (items) => [...items, { ...backEntry(), ...(items.some((e) => e.icon) && { icon: '←' }) }];
@@ -112,7 +125,7 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
     const { entries, index, title, hint } = view();
     const current = entries[index];
     const iconWidth = Math.max(0, ...entries.map((e) => displayWidth(e.icon ?? '')));
-    const keys = [['↑↓', t('keys.navigate')], ['enter', t('keys.select')], ...(state.stack.length > 1 ? [['esc', t('keys.back')]] : []), ['q', t('keys.quit')]]
+    const keys = [['↑↓', t('keys.navigate')], ['enter', t('keys.select')], ...(state.stack.length > 1 || history.length ? [['esc', t('keys.back')]] : []), ['q', t('keys.quit')]]
       .map(([key, word]) => `${paint('muted', key)} ${paint('faint', word)}`)
       .join(paint('faint', '   ·   '));
     const status = state.status
@@ -141,6 +154,31 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
   const back = () => {
     if (state.stack.length > 1 && state.stack.pop().fullscreen) screen.leaveAlternate();
     state.status = null;
+  };
+
+  /** Shows another card in place (a colleague's, from a company card), or goes back to the one before. */
+  const showCard = (next) => {
+    // A full-window view (a QR code) is closed first; the rest of the menu is kept to come back to.
+    while (view()?.fullscreen) back();
+    screen.clear(cardRows);
+    let restore = null;
+    if (next) {
+      history.push({ config, packageName, contactUrl, note, lang: state.lang, stack: state.stack });
+      ({ config, packageName, contactUrl, note } = next);
+      if (!config.language.available.includes(state.lang)) state.lang = config.language.available[0];
+    } else {
+      const previous = history.pop();
+      ({ config, packageName, contactUrl, note } = previous);
+      state.lang = previous.lang;
+      restore = previous.stack;
+    }
+    paint = createPainter(offCardTheme(config.theme), depth);
+    load();
+    // Back from a colleague's card: the People list again, on the person you opened.
+    state.stack = restore ?? [mainView()];
+    state.status = null;
+    cardRows = screen.print(card);
+    render();
   };
 
   /** Switches language and redraws the card in place (or from the top if it no longer fits). */
@@ -192,6 +230,7 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
       busy = false;
       if (closed) return;
       if (outcome.quit) return quit();
+      if (outcome.card) return showCard(outcome.card);
       if (outcome.view) {
         const next = openView(outcome.view);
         if (next.fullscreen) screen.enterAlternate();
@@ -209,6 +248,7 @@ export function runInteractive(config, { lang: initialLang, depth, stdin, stdout
       const current = view();
       const count = current.entries.length;
       if (key.name === 'escape' || key.name === 'backspace' || key.name === 'left') {
+        if (state.stack.length === 1 && history.length) return showCard(null);
         if (state.stack.length === 1) return key.name === 'escape' ? quit() : undefined;
         back();
         return render();

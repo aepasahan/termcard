@@ -4,6 +4,13 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## termcard 1.17.0, create-termcard 1.17.0 — 2026-12-11
+
+### termcard
+- **Team cards open in place:** on a company card, choosing someone in *People* opens their card right
+  there in the terminal, with its own menu (it opened the browser before). `esc` goes back to the company
+  card, on the People list where you were.
+
 ## termcard 1.16.0, create-termcard 1.16.0 — 2026-12-11
 
 MCP: finding people, and everything a hosted card now offers.
