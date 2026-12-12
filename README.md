@@ -138,10 +138,18 @@ This repository contains two packages:
 | [`create-termcard`](packages/create-termcard) | The setup wizard behind `npm create termcard`. |
 
 Also here: [`plugin/`](plugin) (the Claude plugin) and [`remote/`](remote) (the hosted MCP server).
-The website, [termcard.dev](https://termcard.dev), has [its own repository](https://github.com/aepasahan/termcard.dev). Logos, screenshots and copy for press: [termcard/brand](https://github.com/termcard/brand).
+The website and the hosted service at [termcard.dev](https://termcard.dev) (hosted cards, Pro and
+Team) are run separately and are not part of this repository. Logos, screenshots and copy for press:
+[termcard/brand](https://github.com/termcard/brand).
 
 Termcard follows [Semantic Versioning](https://semver.org): a card config that works with 1.0
 keeps working in every 1.x release. See [CHANGELOG.md](CHANGELOG.md).
+
+### Name and logo
+
+The code is MIT-licensed; the **Termcard** name, the termcard.dev domain and the logo are not part
+of that license. Your own cards, templates, articles and integrations can use the name freely; a
+fork or a hosted service needs a name of its own. Details: [TRADEMARKS.md](TRADEMARKS.md).
 
 Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Please report
 security issues privately as described in [SECURITY.md](SECURITY.md). How Termcard handles

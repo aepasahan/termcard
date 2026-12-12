@@ -81,6 +81,6 @@ answers from your card instead of guessing. Set `"mcp": false` in `card.config.j
 Designed and built by **[Ahmet Erkan Paşahan](https://github.com/aepasahan)** at **[Creetivelab](https://www.creetivelab.com)** ·
 [aepasahan.dev](https://aepasahan.dev) · [LinkedIn](https://www.linkedin.com/in/aepasahan) · [X](https://x.com/termcard_dev)
 
-Say hello: `npx aepasahan` · MIT License
+Say hello: `npx aepasahan` · MIT License · [Name and logo](https://github.com/aepasahan/termcard/blob/main/TRADEMARKS.md)
 
 </div>
