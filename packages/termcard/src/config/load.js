@@ -8,7 +8,7 @@ const MAX_CONFIG_BYTES = 64 * 1024;
  * Reads and validates a JSON config file. Only JSON is accepted on purpose:
  * a config can never execute code.
  */
-export function loadConfig(file) {
+export function loadConfig(file, overrides = {}) {
   const path = file instanceof URL ? fileURLToPath(file) : file;
   let source;
   try {
@@ -23,5 +23,5 @@ export function loadConfig(file) {
   } catch (error) {
     throw new ConfigError([`${path} is not valid JSON (${error.message})`]);
   }
-  return normalizeConfig(raw);
+  return normalizeConfig(overrides && Object.keys(overrides).length ? { ...raw, ...overrides } : raw);
 }

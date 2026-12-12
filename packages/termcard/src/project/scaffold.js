@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { binName } from './names.js';
 import { SCHEMA_URL } from '../config/json-schema.js';
 import { localize } from '../text.js';
+import { TEMPLATE_PACKAGE } from '../kit/registry.js';
 
 const TERMCARD_VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
 
@@ -127,7 +128,7 @@ export class TargetNotEmptyError extends Error {
  * @param {{ dir: string, packageName: string, config: object, termcardVersion?: string, workflow?: boolean, year?: number }} options
  * @returns {string[]} relative paths of the files written
  */
-export function createProject({ dir, packageName, config, termcardVersion = TERMCARD_VERSION, workflow: withWorkflow = false, year = new Date().getFullYear() }) {
+export function createProject({ dir, packageName, config, termcardVersion = TERMCARD_VERSION, templateVersion = 'latest', workflow: withWorkflow = false, year = new Date().getFullYear() }) {
   if (existsSync(dir) && readdirSync(dir).length) throw new TargetNotEmptyError(dir);
 
   const files = {
@@ -142,7 +143,8 @@ export function createProject({ dir, packageName, config, termcardVersion = TERM
         start: 'node bin/card.js',
         validate: 'termcard validate',
       },
-      dependencies: { termcard: `^${termcardVersion}` },
+      // A Termcard Kit template package travels with the card, so `npx` installs it too.
+      dependencies: { termcard: `^${termcardVersion}`, ...(TEMPLATE_PACKAGE.test(config.template ?? '') && { [config.template]: templateVersion }) },
       engines: { node: '>=18.18' },
       keywords: ['business-card', 'termcard', 'npx'],
       author: config.email ? `${config.name} <${config.email}>` : config.name,

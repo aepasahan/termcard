@@ -4,6 +4,23 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## Unreleased
+
+Termcard Kit: the building blocks of every card, open for your own designs.
+
+### termcard
+- **`layout`:** arrange your card without code. Sections of blocks (`name`, `role`, `status`, `contacts`,
+  `logo`, `description`, `departments`, `clients`, `location`…), with two or three columns side by side
+  that stack on narrow terminals. Works on the web, termcard.dev and in AI previews too.
+- **Template packages:** `"template": "termcard-template-<name>"` draws a card with a template from npm
+  (`render(config, { kit })`). `npx termcard preview --template <package or path>` tries one; a card made
+  with `npm create termcard` lists it in its dependencies. A template that fails falls back to the
+  built-in look.
+- **`termcard/kit`:** blocks, layout helpers, frames, themes and painters (ANSI, plain text, HTML) as a
+  documented API ([docs/kit.md](docs/kit.md)). The built-in templates are made of the same blocks, and
+  tested to draw exactly as before.
+- MCP `list_card_options` explains `layout`, so assistants can arrange cards too.
+
 ## termcard 1.17.0, create-termcard 1.17.0 — 2026-12-11
 
 ### termcard

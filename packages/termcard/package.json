@@ -8,6 +8,8 @@
     ".": "./src/index.js",
     "./browser": "./src/browser.js",
     "./http": "./src/mcp/http.js",
+    "./kit": "./src/kit/index.js",
+    "./kit/load": "./src/kit/load.js",
     "./package.json": "./package.json",
     "./schema.json": "./schema/card.schema.json"
   },

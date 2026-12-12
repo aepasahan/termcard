@@ -15,6 +15,8 @@ import { normalizeLinks } from './fields/links.js';
 import { normalizeLanguage, normalizeStrings } from './fields/language.js';
 import { normalizeTheme } from './fields/theme.js';
 import { normalizeCard } from './fields/card.js';
+import { normalizeLayout } from '../kit/layout.js';
+import { TEMPLATE_PACKAGE } from '../kit/registry.js';
 import { normalizeMenu } from './fields/menu.js';
 import { normalizeLogo } from './fields/logo.js';
 import { normalizeSections } from './fields/sections.js';
@@ -28,7 +30,7 @@ export { BUSINESS_LIMITS, JOB_REMOTE, JOB_TYPES } from './fields/business.js';
 
 export const TOP_LEVEL_KEYS = [
   '$schema', 'type', 'name', 'title', 'tagline', 'description', 'status', 'organization', 'email', 'phone', 'website',
-  'address', 'hours', 'location', 'links', 'logo', 'sections', 'cta', 'contacts', 'clients', 'jobs', 'language', 'strings', 'template', 'theme', 'icons', 'card', 'menu', 'mcp', 'credit',
+  'address', 'hours', 'location', 'links', 'logo', 'sections', 'cta', 'contacts', 'clients', 'jobs', 'language', 'strings', 'template', 'layout', 'theme', 'icons', 'card', 'menu', 'mcp', 'credit',
 ];
 export const ICON_SETS = ['none', 'symbols', 'emoji', 'nerd'];
 // A card introduces a person (default) or an organization: a company, studio, team or project.
@@ -72,7 +74,12 @@ export function normalizeConfig(raw) {
 
   config.strings = normalizeStrings(c, raw.strings);
   config.language = normalizeLanguage(c, raw.language, config.strings);
-  config.template = c.oneOf('template', raw.template, Object.keys(templates), DEFAULT_TEMPLATE);
+  // A built-in template, or a template package (termcard-template-<name>) that the card's runner loads;
+  // where it can't run (the web, the MCP server), the card is drawn with the default template.
+  config.template = typeof raw.template === 'string' && TEMPLATE_PACKAGE.test(raw.template)
+    ? raw.template
+    : c.oneOf('template', raw.template, Object.keys(templates), DEFAULT_TEMPLATE);
+  config.layout = normalizeLayout(c, raw.layout);
   config.theme = normalizeTheme(c, raw.theme);
   config.icons = c.oneOf('icons', raw.icons, ICON_SETS, 'none');
   // AI assistants may read the card through MCP unless the owner turns it off.

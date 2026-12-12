@@ -1,0 +1,10 @@
+{
+  "name": "termcard-template-neon",
+  "version": "1.0.0",
+  "description": "An example Termcard Kit template: a double frame, the name centered under a rule, contacts and a QR code side by side.",
+  "type": "module",
+  "main": "index.js",
+  "keywords": ["termcard", "termcard-template"],
+  "peerDependencies": { "termcard": ">=1.18.0" },
+  "license": "MIT"
+}

@@ -23,3 +23,5 @@ export { validatePackageName, binName } from './project/names.js';
 export { checkAvailability } from './project/registry.js';
 export { publishPackage } from './project/npm.js';
 export { removeCard, REMOVED_MESSAGE } from './project/remove.js';
+export { kit, registerTemplate, TEMPLATE_API, TEMPLATE_PACKAGE, LAYOUT_BLOCKS } from './kit/index.js';
+export { loadTemplate } from './kit/load.js';

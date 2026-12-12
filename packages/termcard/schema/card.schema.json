@@ -808,13 +808,126 @@
       }
     },
     "template": {
-      "enum": [
-        "classic",
-        "compact",
-        "minimal",
-        "company"
+      "description": "A built-in template, or a template package (termcard-template-<name>) listed in the card's dependencies. Where a package template can't run (the web, AI assistants), the card uses the default template.",
+      "anyOf": [
+        {
+          "enum": [
+            "classic",
+            "compact",
+            "minimal",
+            "company"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^(@[a-z0-9][a-z0-9._~-]*\\/)?termcard-template-[a-z0-9][a-z0-9._~-]*$"
+        }
       ],
       "default": "classic"
+    },
+    "layout": {
+      "description": "A declarative layout with Termcard Kit blocks: a list of sections, each a block, a list of blocks or { columns, gap }.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "anyOf": [
+          {
+            "enum": [
+              "logo",
+              "name",
+              "role",
+              "status",
+              "tagline",
+              "rule",
+              "description",
+              "contacts",
+              "departments",
+              "clients",
+              "location"
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "enum": [
+                "logo",
+                "name",
+                "role",
+                "status",
+                "tagline",
+                "rule",
+                "description",
+                "contacts",
+                "departments",
+                "clients",
+                "location"
+              ]
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "columns"
+            ],
+            "properties": {
+              "columns": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 3,
+                "items": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "logo",
+                        "name",
+                        "role",
+                        "status",
+                        "tagline",
+                        "rule",
+                        "description",
+                        "contacts",
+                        "departments",
+                        "clients",
+                        "location"
+                      ]
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "enum": [
+                          "logo",
+                          "name",
+                          "role",
+                          "status",
+                          "tagline",
+                          "rule",
+                          "description",
+                          "contacts",
+                          "departments",
+                          "clients",
+                          "location"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              "gap": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8,
+                "default": 4
+              }
+            }
+          }
+        ]
+      }
     },
     "theme": {
       "description": "A seasonal theme, or one with your own colors.",
