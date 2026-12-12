@@ -15,6 +15,8 @@ import { createVCard } from './vcard.js';
 import { runInteractive } from './tui/app.js';
 import { buildMenu } from './tui/actions.js';
 import { serveMcp } from './mcp/server.js';
+import { loadTemplate } from './kit/load.js';
+import { TEMPLATE_PACKAGE } from './kit/registry.js';
 
 const HELP = `Usage: npx <card> [options]
 
@@ -96,7 +98,14 @@ function packageNameFor(configFile) {
 export async function start(configFile, options = {}) {
   const stderr = options.stderr ?? process.stderr;
   try {
-    process.exitCode = await run(loadConfig(configFile), { packageName: packageNameFor(configFile), ...options });
+    const config = loadConfig(configFile);
+    // A card drawn by a template package (Termcard Kit) loads it from the card's own dependencies;
+    // if it can't, the card opens with the built-in template.
+    if (TEMPLATE_PACKAGE.test(config.template)) {
+      const path = configFile instanceof URL ? fileURLToPath(configFile) : configFile;
+      await loadTemplate(config.template, dirname(path));
+    }
+    process.exitCode = await run(config, { packageName: packageNameFor(configFile), ...options });
   } catch (error) {
     if (!(error instanceof ConfigError)) throw error;
     stderr.write(`${error.message}\n`);

@@ -10,6 +10,8 @@ import { buildCard, UnsafeOutputError } from './build/index.js';
 import { serveMcp } from './mcp/server.js';
 import { removeCard } from './project/remove.js';
 import { normalizeConfig } from './config/schema.js';
+import { loadTemplate } from './kit/load.js';
+import { TEMPLATE_PACKAGE } from './kit/registry.js';
 import { DEMO_CARD } from './demo.js';
 import { fetchHostedCardData, verifiedNote, HostedCardError, HOSTED_NAME, HOSTED_SITE } from './hosted.js';
 
@@ -22,6 +24,7 @@ Usage:
   termcard demo                      Open a sample card to see what Termcard does
   termcard <name>                    Open a card hosted on termcard.dev (Termcard Pro)
   termcard preview [config]          Show the card (accepts the same flags as the card itself)
+           [--template <pkg|path>]   …drawn with a Termcard Kit template package
   termcard validate [config]         Check a config and list any problems
   termcard build [config] [--out d]  Write terminal, web, vCard and curl files (default: dist)
   termcard mcp                       Run the MCP server that lets AI assistants read any Termcard card
@@ -82,7 +85,23 @@ export async function cli(argv, io = { stdout: process.stdout, stderr: process.s
   const flags = positional ? rest.slice(1) : rest;
 
   try {
-    if (command === 'preview') return await run(loadConfig(configPath), { argv: flags, ...io });
+    if (command === 'preview') {
+      // --template <package or path>: try a Termcard Kit template on this card without publishing it.
+      const at = flags.indexOf('--template');
+      const template = at >= 0 ? flags[at + 1] : undefined;
+      const cardFlags = at >= 0 ? [...flags.slice(0, at), ...flags.slice(at + 2)] : flags;
+      if (at >= 0 && !template) throw new ConfigError(['--template needs a template package name or a path']);
+      let name;
+      if (template) {
+        name = await loadTemplate(template, process.cwd(), { onError: (e) => io.stderr.write(`Could not load the template ${template}: ${e.message}\n`) });
+        if (!name) return 1;
+      } else {
+        const config = loadConfig(configPath);
+        if (TEMPLATE_PACKAGE.test(config.template)) await loadTemplate(config.template, dirname(resolve(configPath)));
+        return await run(config, { argv: cardFlags, ...io });
+      }
+      return await run(loadConfig(configPath, { template: name }), { argv: cardFlags, ...io });
+    }
 
     if (command === 'validate') {
       const config = loadConfig(configPath);

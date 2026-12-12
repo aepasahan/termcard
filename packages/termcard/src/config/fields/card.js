@@ -8,7 +8,7 @@ const ORGANIZATION_DEFAULTS = { nameStyle: 'plain', splitName: false };
 const ORGANIZATION_FIELDS = ['website', 'email', 'phone'];
 
 export function normalizeCard(c, raw, template, fieldIds, type = 'person') {
-  const base = { ...templates[template], ...(type === 'organization' && ORGANIZATION_DEFAULTS) };
+  const base = { ...(templates[template] ?? templates.classic), ...(type === 'organization' && ORGANIZATION_DEFAULTS) };
   // "card": false shows only the menu (with a one-line header).
   if (raw === false) return { ...base, enabled: false, fields: fieldIds, available: fieldIds, customFields: false };
   const value = raw === undefined || raw === true ? {} : raw;

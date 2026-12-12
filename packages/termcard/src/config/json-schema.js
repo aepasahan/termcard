@@ -8,6 +8,8 @@
 import { LANG_CODE, PHONE, NAME_LIMIT, TEXT_LIMIT, DESCRIPTION_LIMIT, ICON_SETS, CARD_TYPES, ADDRESS_LIMIT, HOURS_LIMIT, STATUS_LIMIT, LOGO_LINES, LOGO_WIDTH, SECTION_LIMITS, BUSINESS_LIMITS, JOB_REMOTE, JOB_TYPES } from './schema.js';
 import { themes, THEME_ROLES } from './themes.js';
 import { templates, CARD_OPTIONS, MENU_ACTIONS, LINK_DISPLAY } from './templates.js';
+import { LAYOUT_BLOCKS, LAYOUT_LIMITS } from '../kit/layout.js';
+import { TEMPLATE_PACKAGE } from '../kit/registry.js';
 import { BUILT_IN_LANGUAGES } from '../i18n/index.js';
 
 export const SCHEMA_URL = 'https://termcard.dev/schema.json';
@@ -192,7 +194,32 @@ export function buildJsonSchema() {
         propertyNames: { pattern: pattern(LANG_CODE) },
         additionalProperties: { type: 'object', additionalProperties: { type: 'string', maxLength: 200 } },
       },
-      template: { enum: Object.keys(templates), default: 'classic' },
+      template: {
+        description: 'A built-in template, or a template package (termcard-template-<name>) listed in the card\'s dependencies. Where a package template can\'t run (the web, AI assistants), the card uses the default template.',
+        anyOf: [{ enum: Object.keys(templates) }, { type: 'string', pattern: TEMPLATE_PACKAGE.source }],
+        default: 'classic',
+      },
+      layout: {
+        description: 'A declarative layout with Termcard Kit blocks: a list of sections, each a block, a list of blocks or { columns, gap }.',
+        type: 'array',
+        minItems: 1,
+        maxItems: LAYOUT_LIMITS.sections,
+        items: {
+          anyOf: [
+            { enum: LAYOUT_BLOCKS },
+            { type: 'array', minItems: 1, maxItems: LAYOUT_LIMITS.blocks, items: { enum: LAYOUT_BLOCKS } },
+            {
+              type: 'object',
+              additionalProperties: false,
+              required: ['columns'],
+              properties: {
+                columns: { type: 'array', minItems: 2, maxItems: LAYOUT_LIMITS.columns, items: { anyOf: [{ enum: LAYOUT_BLOCKS }, { type: 'array', minItems: 1, maxItems: LAYOUT_LIMITS.blocks, items: { enum: LAYOUT_BLOCKS } }] } },
+                gap: { type: 'integer', minimum: LAYOUT_LIMITS.gapMin, maximum: LAYOUT_LIMITS.gapMax, default: 4 },
+              },
+            },
+          ],
+        },
+      },
       theme: {
         description: 'A seasonal theme, or one with your own colors.',
         anyOf: [

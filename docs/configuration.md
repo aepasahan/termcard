@@ -305,6 +305,39 @@ Devanagari, Tamil, Chinese, Korean, Thai and others — are never letter-spaced,
 | `minimal` | No frame and no labels. |
 | `company` | For organizations: a wide card (66 columns inside the frame) with a band in the accent color, the logo on the left and the name, role, status and tagline on the right, and department contacts in two columns. On a terminal narrower than the card it falls back to the stacked layout. |
 
+`template` can also name a **template package** made with [Termcard Kit](kit.md): an npm package
+called `termcard-template-<name>` (or `@scope/termcard-template-<name>`), listed in the card's
+`dependencies`. `npx termcard preview --template <package or path>` tries one without publishing.
+Where a template package can't run (the web page, termcard.dev, AI assistants), the card is drawn with
+`classic`.
+
+```json
+"template": "termcard-template-neon"
+```
+
+### `layout`
+
+Arrange the card yourself, without code: a list of sections made of [Termcard Kit](kit.md) blocks.
+A blank line separates sections. A section is a block, a list of blocks shown one under the other, or
+`{ "columns": [[…], […]], "gap": 4 }` for two or three columns side by side; columns stack on a
+terminal too narrow for them. The frame (border, padding, width, spacing, band, labels, name style)
+still comes from [`card`](#card). A layout works everywhere a card is drawn: the terminal, the web
+page, termcard.dev and AI assistants' previews.
+
+```json
+"layout": [
+  { "columns": [["logo"], ["name", "role", "status", "tagline"]], "gap": 4 },
+  "description",
+  { "columns": [["contacts"], ["departments"]] },
+  "clients",
+  "location"
+]
+```
+
+Blocks: `logo`, `name`, `role`, `status`, `tagline`, `rule`, `description`, `contacts`,
+`departments`, `clients`, `location`. Up to 12 sections, 8 blocks per list, 3 columns and a gap of
+1 to 8 columns.
+
 ### `theme`
 
 Eight themes named after the seasons and the turns between them:

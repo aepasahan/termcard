@@ -10,6 +10,7 @@ import { templates, DEFAULT_TEMPLATE, MENU_ACTIONS, DEFAULT_MENU } from '../conf
 import { themes, THEME_DESCRIPTIONS, DEFAULT_THEME } from '../config/themes.js';
 import { BUILT_IN_LANGUAGES, createTranslator, languageName, textDirection } from '../i18n/index.js';
 import { layoutCard } from '../render/card.js';
+import { LAYOUT_BLOCKS } from '../kit/layout.js';
 import { toPlain } from '../render/format.js';
 import { buildMenu } from '../tui/actions.js';
 import { validatePackageName } from '../project/names.js';
@@ -49,6 +50,7 @@ const OPTIONS = {
     card: 'false for a menu-only card, or { "border", "nameStyle", "letterSpacing" (0-3), "band" (a colored band at the top), "fields", … } to fine-tune.',
     menu: 'false for no menu, or { "items": [...], "icons": { "contact": "✦", … }, "links": "inline" | "list" } ("list" puts profile links behind one entry; the default for organizations).',
     mcp: 'true (default) lets AI assistants read the card; false opts out.',
+    layout: `optional, arranges Termcard Kit blocks without code: a list of sections, each a block name, a list of blocks shown one under the other, or { "columns": [[…], […]], "gap": 4 } for 2–3 columns side by side (they stack on narrow terminals). Blocks: ${LAYOUT_BLOCKS.join(', ')}. The frame comes from "card". Example: ["logo", { "columns": [["name", "role", "status"], ["contacts"]] }, "description", "location"].`,
   },
   limits: { text: TEXT_LIMIT, description: DESCRIPTION_LIMIT, name: 80 },
   templates: {

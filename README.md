@@ -109,6 +109,13 @@ The [configuration guide](docs/configuration.md) covers every option, and
 [`examples/full.json`](examples/full.json) shows them all together. The `$schema` line gives you
 autocompletion and inline errors in your editor.
 
+### Design your own: Termcard Kit
+
+The built-in templates are made of open building blocks, and so can your card be. Arrange the blocks
+yourself with a `layout` (no code), or write a template package (`termcard-template-<name>`) that
+anyone can use. Start with [docs/kit.md](docs/kit.md) and the examples in
+[`examples/templates`](examples/templates).
+
 ## Command line
 
 Termcard also ships a small tool for card owners. Visitors never see or need it.

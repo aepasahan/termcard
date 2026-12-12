@@ -16,3 +16,4 @@ export { CREDIT_TEXT, CREDIT_URL } from './render/credit.js';
 export { buildMenu } from './tui/actions.js';
 export { createVCard } from './vcard.js';
 export { slugify } from './text.js';
+export { kit, registerTemplate, TEMPLATE_API, TEMPLATE_PACKAGE, LAYOUT_BLOCKS } from './kit/index.js';
