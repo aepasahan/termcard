@@ -9,7 +9,10 @@ interactive business card in the terminal — `npx yourname`. This plugin brings
   a theme and icons, checks that your name is free on npm and hands you a ready
   `card.config.json` with the two commands to publish it.
 - **Look people up.** Ask *"Who is aepasahan and how can I reach him?"* and Claude reads that
-  person's card — first-hand information, in your language.
+  person's card — first-hand information, in your language. Cards hosted on termcard.dev
+  (`jane`, or a colleague's `acme/ali`) work too.
+- **Find people.** Ask for *"a Rust developer in Berlin"* and Claude searches the cards their
+  owners chose to show on the public [card wall](https://termcard.dev/wall).
 - **Save contacts and draft emails.** Claude returns a vCard, or a draft email as a `mailto:`
   link that you review and send yourself.
 
@@ -27,7 +30,7 @@ In the Claude app, add the marketplace `aepasahan/termcard` under **Customize �
 
 | Component | |
 | --------- | --- |
-| MCP server `termcard` | Termcard's hosted MCP server at `https://mcp.termcard.dev/mcp` (no sign-in). Tools: `get_card`, `list_open_roles`, `get_vcard`, `compose_email`, `list_card_options`, `preview_card`, `check_name`, `export_card_config`. Prompts: `introduce`, `create_card`. |
+| MCP server `termcard` | Termcard's hosted MCP server at `https://mcp.termcard.dev/mcp` (no sign-in). Tools: `get_card`, `search_cards`, `list_open_roles`, `get_vcard`, `compose_email`, `list_card_options`, `preview_card`, `check_name`, `export_card_config`, all read-only. Prompts: `introduce`, `create_card`. |
 | Skill `termcard-cards` | Teaches Claude the workflow for looking up and creating cards, and how to help when the tools aren't available. |
 
 It works in Claude chat on the web, desktop and mobile, in Cowork and in Claude Code — nothing to
@@ -37,8 +40,14 @@ install. The plugin declares this one server (in `.mcp.json`) and nothing else.
 
 - It connects to Termcard's MCP server at `https://mcp.termcard.dev/mcp`, hosted on Cloudflare Workers. The
   server's source is the open-source [`termcard`](https://github.com/aepasahan/termcard) package.
-- To look up a card or check a name, the server contacts **only** `registry.npmjs.org`, sending
-  the package name. Downloaded cards are verified against npm's integrity hash.
+- The server contacts only two hosts, and only with names, never with anything about you:
+  - `registry.npmjs.org`, to read a card published on npm or to check whether a name is free,
+    sending the package name (the same request `npx` makes). Downloaded cards are verified against
+    npm's integrity hash.
+  - `termcard.dev`, to read a card hosted there (sending the card's name, the same request
+    `npx termcard <name>` makes) and, for `search_cards`, to read the public list of cards on the
+    card wall. termcard.dev adds one to the card's anonymous count of reads by AI assistants,
+    which its owner sees as a number; nothing identifies you or your conversation.
 - It writes nothing to your computer: a card you create is handed to you as `card.config.json`
   with the commands to publish it. Nothing is ever published or sent on your behalf.
 
@@ -47,11 +56,12 @@ install. The plugin declares this one server (in `.mcp.json`) and nothing else.
 - **Data collection:** the plugin collects no personal data, no analytics and no telemetry.
 - **Usage and storage:** card details you share are used only to validate, preview and export
   the card during the request. The server is stateless and stores nothing.
-- **Third-party sharing:** requests are processed by Cloudflare as the hosting provider, and
-  package names you look up or check are sent to the npm registry (`registry.npmjs.org`).
-  Nothing else is shared with anyone.
-- **Data retention:** no request logs and no stored data; looked-up cards are cached in memory
-  briefly and then discarded.
+- **Third-party sharing:** requests are processed by Cloudflare as the hosting provider. Package
+  names you look up or check are sent to the npm registry (`registry.npmjs.org`); names of cards
+  hosted on termcard.dev are sent to termcard.dev. Nothing else is shared with anyone.
+- **Data retention:** the MCP server keeps no request logs and no stored data; looked-up cards are
+  cached in memory for a short time and then discarded. termcard.dev keeps only the per-card
+  count described above.
 - **Contact:** [hello@termcard.dev](mailto:hello@termcard.dev) ·
   [security reports](https://github.com/aepasahan/termcard/security/advisories/new)
 

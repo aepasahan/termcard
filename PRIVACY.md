@@ -50,10 +50,13 @@ Termcard's control and covered by the [npm privacy policy](https://docs.npmjs.co
 
 - The MCP server only answers questions an assistant sends it, on the user's own machine.
   It has no tracking and stores nothing.
-- To look up a card by name, it contacts **only** `registry.npmjs.org`, sending the package
-  name, the same request `npx` makes; for a card hosted on termcard.dev (Termcard Pro), it asks
-  `termcard.dev` with the card's name, the same request `npx termcard <name>` makes. A card run as `npx <name> --mcp` makes no network
-  requests at all.
+- To look up a card by name, it contacts `registry.npmjs.org`, sending the package name, the
+  same request `npx` makes; for a card hosted on termcard.dev (Termcard Pro or Team), it asks
+  `termcard.dev` with the card's name, the same request `npx termcard <name>` makes, and
+  termcard.dev adds one to that card's anonymous count of reads by AI assistants.
+  `search_cards` reads the public list of cards on the termcard.dev card wall. Those two hosts
+  are the only ones it contacts. A card run as `npx <name> --mcp` makes no network requests at
+  all.
 - It shares only what the card already shows publicly. Card owners can opt out with
   `"mcp": false`.
 - Drafted emails are returned to the user as `mailto:` links and are never sent.
