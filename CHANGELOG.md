@@ -4,7 +4,7 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
-## Unreleased
+## termcard 1.18.0, create-termcard 1.18.0 — 2026-12-13
 
 Termcard Kit: the building blocks of every card, open for your own designs.
 

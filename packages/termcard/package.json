@@ -1,6 +1,6 @@
 {
   "name": "termcard",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "description": "Your business card, for people and AI agents: open it with npx yourname, in 32 languages, read by AI assistants through MCP",
   "mcpName": "io.github.aepasahan/termcard",
   "type": "module",
