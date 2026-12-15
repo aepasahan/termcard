@@ -13,6 +13,7 @@ import { createServer, PROTOCOL_VERSIONS } from './protocol.js';
 import { createLookupTools } from './lookup.js';
 import { createDesignTools } from './design.js';
 import { instructions, serverIdentity } from './instructions.js';
+import { assistantOf, assistantOfSession, sessionIdFor } from './client.js';
 
 const MAX_BODY = 256 * 1024;
 
@@ -73,7 +74,14 @@ export function createMcpHttpHandler({ version, fetch, allowedOrigins = [], path
     }
     if (Array.isArray(message)) return rpcError(400, -32600, 'Batch requests are not supported');
 
-    const response = await server.handle(message);
+    // Which assistant is calling, for card owners' statistics: named at `initialize`, then carried in
+    // the session id the client sends back. No session is kept here; a missing or unknown id is fine.
+    if (message?.method === 'initialize') {
+      const label = assistantOf(message.params?.clientInfo?.name);
+      const response = await server.handle(message, { client: label });
+      return json(response, 200, response?.result ? { 'mcp-session-id': sessionIdFor(label) } : {});
+    }
+    const response = await server.handle(message, { client: assistantOfSession(request.headers.get('mcp-session-id')) });
     // Notifications and responses are acknowledged without a body.
     return response ? json(response) : new Response(null, { status: 202 });
   };

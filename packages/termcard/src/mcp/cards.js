@@ -96,9 +96,9 @@ export async function fetchCard(packageName, fetchImpl = globalThis.fetch) {
 }
 
 /** A card hosted on termcard.dev. Returns { config, packageName, command, hosted, verified }. */
-export async function fetchHosted(name, fetchImpl = globalThis.fetch) {
+export async function fetchHosted(name, fetchImpl = globalThis.fetch, { client } = {}) {
   try {
-    const { config, verified, handle = name, movedFrom, page, vcard, picture, team, people } = await fetchHostedCardData(name, fetchImpl, { via: 'mcp' });
+    const { config, verified, handle = name, movedFrom, page, vcard, picture, team, people } = await fetchHostedCardData(name, fetchImpl, { via: 'mcp', client });
     return { config, packageName: handle, command: `npx termcard ${handle}`, hosted: true, verified, movedFrom, page, vcard, picture, team, people };
   } catch (error) {
     if (error instanceof HostedCardError) throw new ToolError(error.message.split('\n')[0]);
@@ -154,17 +154,17 @@ const HOSTED_FORM = /^(?:https?:\/\/)?(?:www\.)?termcard\.dev\/([a-z0-9-]+(?:\/[
 const NOT_ON_NPM = /^There is no npm package called|is not a Termcard business card/;
 
 /** Finds a card by what the user typed: a hosted form, an npm name, or a hosted name npm doesn't have. */
-export async function lookupCard(wanted, fetchImpl = globalThis.fetch) {
+export async function lookupCard(wanted, fetchImpl = globalThis.fetch, { client } = {}) {
   const hosted = wanted.match(HOSTED_FORM);
-  if (hosted) return fetchHosted(hosted[1] ?? hosted[2], fetchImpl);
+  if (hosted) return fetchHosted(hosted[1] ?? hosted[2], fetchImpl, { client });
   // "acme/ali" is a colleague's card in a Termcard Team (npm names with a slash start with @).
-  if (wanted.includes('/') && !wanted.startsWith('@') && HOSTED_NAME.test(wanted)) return fetchHosted(wanted, fetchImpl);
+  if (wanted.includes('/') && !wanted.startsWith('@') && HOSTED_NAME.test(wanted)) return fetchHosted(wanted, fetchImpl, { client });
   try {
     return await fetchCard(wanted, fetchImpl);
   } catch (error) {
     if (!(error instanceof ToolError) || !NOT_ON_NPM.test(error.message) || !HOSTED_NAME.test(wanted)) throw error;
     try {
-      return await fetchHosted(wanted, fetchImpl);
+      return await fetchHosted(wanted, fetchImpl, { client });
     } catch (hostedError) {
       if (/no card called/.test(hostedError.message)) throw new ToolError(`${error.message} There is no card called "${wanted}" on termcard.dev either.`);
       throw hostedError;
@@ -185,25 +185,26 @@ const CACHE_MAX = 200;
 
 export function createCardSource({ pinned, fetch: fetchImpl = globalThis.fetch, now = Date.now } = {}) {
   const cache = new Map(); // name → { card: Promise, expires }
-  const cached = (wanted) => {
+  // A cached hosted card is not read again for a minute, so those repeat reads are not counted.
+  const cached = (wanted, client) => {
     const entry = cache.get(wanted);
     if (entry && entry.expires > now()) return entry.card;
     cache.delete(wanted);
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value); // oldest first
-    const card = lookupCard(wanted, fetchImpl).catch((e) => (cache.delete(wanted), Promise.reject(e)));
+    const card = lookupCard(wanted, fetchImpl, { client }).catch((e) => (cache.delete(wanted), Promise.reject(e)));
     const entry2 = { card, expires: now() + CACHE_TTL_MS };
     cache.set(wanted, entry2);
     card.then((c) => { if (c?.hosted) entry2.expires = now() + HOSTED_TTL_MS; }, () => {});
     return card;
   };
-  return async (name) => {
+  return async (name, { client } = {}) => {
     const wanted = typeof name === 'string' ? name.trim().toLowerCase().replace(/^npx\s+/, '') : '';
     let card;
     if (!wanted || wanted === pinned?.packageName) {
       if (!pinned) throw new ToolError('Please provide the card\'s npm package name, e.g. "aepasahan" for `npx aepasahan`.');
       card = pinned;
     } else {
-      card = await cached(wanted);
+      card = await cached(wanted, client);
     }
     if (card.config.mcp === false) {
       throw new ToolError(`The owner of "${card.packageName}" has chosen not to share this card with AI assistants. It can still be opened in a terminal: ${card.command ?? `npx ${card.packageName}`}`);

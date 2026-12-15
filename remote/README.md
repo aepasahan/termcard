@@ -8,7 +8,9 @@ Differences from the local server:
 
 - **No file writes.** `create_card_project` is replaced by `export_card_config`, which hands
   the finished `card.config.json` back to the user with the commands to publish it.
-- **Stateless.** Every request is answered on its own; nothing is stored between requests.
+- **Stateless.** Every request is answered on its own; nothing is stored between requests. The
+  `Mcp-Session-Id` handed out at `initialize` only carries a broad assistant label ("claude.<uuid>")
+  so card owners can see which assistants read their card (see `src/mcp/client.js`).
 - **Public data only.** No sign-in: it reads published cards from the npm registry and
   validates designs. Browser origins are rejected unless listed in `ALLOWED_ORIGINS`.
 
