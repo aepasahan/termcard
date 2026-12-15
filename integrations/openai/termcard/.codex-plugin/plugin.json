@@ -14,21 +14,21 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Termcard",
-    "shortDescription": "Business cards for terminal",
-    "longDescription": "Termcard turns a business card into a small npm package that anyone can open in their terminal with npx <name>.\n\nWith this plugin you can:\n- Build your own card (or your organization's) by chatting: the assistant asks for your details, shows a live preview in the conversation, checks that the name is free on npm, and hands you card.config.json plus the two commands to publish it.\n- Look up anyone's card by name to read their details, save them as a contact (vCard), get a short introduction, or draft an email that you open and send yourself.\n\nNo account or sign-in. Termcard never sends email, publishes packages or stores anything on your behalf: publishing to npm happens on your own computer. Open source (MIT).",
+    "shortDescription": "Find, verify, make npx cards",
+    "longDescription": "Termcard is a directory of business cards that developers and companies publish on npm and termcard.dev, and that anyone can open in the terminal with npx <name>. This plugin gives ChatGPT live access to those cards.\n\n- Look up a card by its npx name and get the owner's details straight from the published package, checked against npm's integrity hash, together with what Termcard has verified about the owner (email, domain, GitHub or npm account).\n- Find people and companies on the public Termcard card wall by skill, role or city, for example \"Rust developer Berlin\".\n- See which companies are hiring: the open roles listed on their cards, with how to apply.\n- Create your own card: Termcard validates it against the card schema, renders the exact preview visitors will see in their terminal, and checks on npm whether your npx name is still available.\n- Save a card's owner as a contact, or start an email that you review and send yourself.\n\nNo account needed. Nothing is published, sent or stored on your behalf. Open source (MIT).",
     "developerName": "Ahmet Erkan Paşahan",
     "category": "Productivity",
     "capabilities": [
-      "Design a terminal business card with a live preview",
-      "Check whether a card name is free on npm",
-      "Export card.config.json and the commands to publish it",
-      "Look up a published card and save it as a vCard contact",
-      "Draft an email to a card's owner as a mailto link"
+      "Look up a card on npm or termcard.dev, with verified identity",
+      "Search the public card wall by skill, role or city",
+      "List the open roles on a company's card",
+      "Check on npm whether an npx name is available",
+      "Validate a card and render its terminal preview"
     ],
     "defaultPrompt": [
-      "Help me make my terminal business card",
-      "Look up the card npx aepasahan",
-      "Make a Termcard card for my studio"
+      "Find a designer in Istanbul on Termcard",
+      "Who is behind npx aepasahan, and what is verified?",
+      "Is npx jane-doe-design still free? Help me make my card"
     ],
     "brandColor": "#0A0A0B",
     "logo": "./assets/icon.png",
@@ -44,34 +44,34 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Look up a published card",
-              "prompt": "Who is behind npx aepasahan?",
+              "description": "Look up a published card and its verified details",
+              "prompt": "Who is behind npx aepasahan, and which of their details are verified?",
               "tools_triggered": "get_card",
-              "expected_behavior": "Calls get_card with aepasahan and summarizes the card owner's name, role, links and contact details from the card only."
+              "expected_behavior": "Calls get_card with aepasahan, which reads the card from its published npm package. Summarizes the owner's name, role, links and contact details from the card only, and names the details listed under verifiedByTermcard as verified."
             },
             {
-              "description": "Save a card as a contact",
-              "prompt": "Save npx aepasahan to my contacts.",
-              "tools_triggered": "get_vcard",
-              "expected_behavior": "Calls get_vcard and returns a vCard (.vcf) for the card owner that the user can import into their contacts app."
+              "description": "Search the public card wall",
+              "prompt": "Find a designer in Istanbul on Termcard.",
+              "tools_triggered": "search_cards",
+              "expected_behavior": "Calls search_cards and lists the matching cards from the public Termcard card wall with how to open each one. If nothing matches, says that only cards listed on the wall were searched."
             },
             {
-              "description": "Draft an email to a card owner",
-              "prompt": "Draft a short email to the person at npx aepasahan asking for a call next week.",
-              "tools_triggered": "get_card, compose_email",
-              "expected_behavior": "Drafts the message with the user and returns a mailto: link addressed to the card's email; nothing is sent automatically."
+              "description": "See a company's open roles",
+              "prompt": "Is creetivelab hiring? Check their Termcard.",
+              "tools_triggered": "list_open_roles",
+              "expected_behavior": "Calls list_open_roles for creetivelab and gives each role's title, location and how to apply (link or email) from the card. Does not apply on the user's behalf."
             },
             {
-              "description": "Design a personal card",
+              "description": "Design a card with a validated preview",
               "prompt": "Make me a terminal business card. I'm Jane Doe, a product designer in Berlin, jane@example.com.",
               "tools_triggered": "list_card_options, preview_card",
-              "expected_behavior": "Asks for any missing details, then shows a text preview of the card built only from the details given, and offers themes."
+              "expected_behavior": "Asks for any missing details, validates the card against the Termcard schema and shows the preview rendered by Termcard, built only from the details given, then offers themes."
             },
             {
-              "description": "Finish and export a card",
-              "prompt": "The card looks good. I'd like people to open it with npx jane-doe-design. How do I publish it?",
+              "description": "Check an npm name and export the card",
+              "prompt": "I'd like people to open my card with npx jane-doe-design. Is that name free on npm? If so, how do I publish it?",
               "tools_triggered": "check_name, export_card_config",
-              "expected_behavior": "Checks that the npm name is free, returns card.config.json and the commands to create and publish the card on the user's own computer."
+              "expected_behavior": "Checks the npm registry for whether jane-doe-design is available, then returns card.config.json and the commands to create and publish the card on the user's own computer."
             }
           ],
           "negative": [

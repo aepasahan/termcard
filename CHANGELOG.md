@@ -4,6 +4,14 @@ All notable changes are documented here. This project follows
 [Semantic Versioning](https://semver.org): from 1.0.0 on, a config that works keeps working
 until the next major version.
 
+## Unreleased
+
+### Plugins and extensions
+- OpenAI plugin listing (resubmission after a guideline 1.1a review): the short and long
+  descriptions, capabilities, example prompts and review test cases now lead with what the
+  plugin reads live: cards from npm with Termcard's verified details, the card wall search,
+  companies' open roles and npm name checks. Email drafts and vCards stay as conveniences.
+
 ## termcard 1.18.0, create-termcard 1.18.0 — 2026-12-13
 
 Termcard Kit: the building blocks of every card, open for your own designs.
