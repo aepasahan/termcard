@@ -27,7 +27,12 @@ export function assistantOf(clientName) {
 // back with every request: "<label>.<random>". Nothing is stored on the server.
 const SESSION = /^([a-z]+)\.[0-9a-f-]{36}$/;
 
-export const sessionIdFor = (label) => `${label ?? 'other'}.${crypto.randomUUID()}`;
+// Web Crypto is global on Workers and Node 19+; Node 18 (still supported for the CLI) lacks it. The id
+// grants nothing, so a random fallback there is enough.
+const uuid = () => globalThis.crypto?.randomUUID?.()
+  ?? 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
+
+export const sessionIdFor = (label) => `${label ?? 'other'}.${uuid()}`;
 
 /** The label carried by a session id, or null. */
 export function assistantOfSession(sessionId) {
