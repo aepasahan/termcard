@@ -15,11 +15,11 @@
   "interface": {
     "displayName": "Termcard",
     "shortDescription": "Find, verify, make npx cards",
-    "longDescription": "Termcard is a directory of business cards that developers and companies publish on npm and termcard.dev, and that anyone can open in the terminal with npx <name>. This plugin gives ChatGPT live access to those cards.\n\n- Look up a card by its npx name and get the owner's details straight from the published package, checked against npm's integrity hash, together with what Termcard has verified about the owner (email, domain, GitHub or npm account).\n- Find people and companies on the public Termcard card wall by skill, role or city, for example \"Rust developer Berlin\".\n- See which companies are hiring: the open roles listed on their cards, with how to apply.\n- Create your own card: Termcard validates it against the card schema, renders the exact preview visitors will see in their terminal, and checks on npm whether your npx name is still available.\n- Save a card's owner as a contact, or start an email that you review and send yourself.\n\nNo account needed. Nothing is published, sent or stored on your behalf. Open source (MIT).",
+    "longDescription": "Termcard is a directory of business cards that developers and companies publish on npm and termcard.dev, and that anyone can open in the terminal with npx <name>. This plugin gives ChatGPT live access to those cards.\n\n- Look up a card by its npx name and get the owner's details straight from the published package, checked against npm's integrity hash. For cards hosted on termcard.dev, see what Termcard has verified about the owner (email, domain, GitHub or npm account).\n- Find people and companies on the public Termcard card wall by skill, role or city, for example \"Rust developer Berlin\".\n- See which companies are hiring: the open roles listed on their cards, with how to apply.\n- Create your own card: Termcard validates it against the card schema, renders the exact preview visitors will see in their terminal, and checks on npm whether your npx name is still available.\n- Save a card's owner as a contact, or start an email that you review and send yourself.\n\nNo account needed. Nothing is published, sent or stored on your behalf. Open source (MIT).",
     "developerName": "Ahmet Erkan Paşahan",
     "category": "Productivity",
     "capabilities": [
-      "Look up a card on npm or termcard.dev, with verified identity",
+      "Look up a card on npm, or a hosted card with verified identity",
       "Search the public card wall by skill, role or city",
       "List the open roles on a company's card",
       "Check on npm whether an npx name is available",
@@ -27,7 +27,7 @@
     ],
     "defaultPrompt": [
       "Find a designer in Istanbul on Termcard",
-      "Who is behind npx aepasahan, and what is verified?",
+      "Who is behind npx aepasahan?",
       "Is npx jane-doe-design still free? Help me make my card"
     ],
     "brandColor": "#0A0A0B",
@@ -44,10 +44,10 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Look up a published card and its verified details",
-              "prompt": "Who is behind npx aepasahan, and which of their details are verified?",
+              "description": "Look up a card published on npm",
+              "prompt": "Who is behind npx aepasahan, and how can I reach them?",
               "tools_triggered": "get_card",
-              "expected_behavior": "Calls get_card with aepasahan, which reads the card from its published npm package. Summarizes the owner's name, role, links and contact details from the card only, and names the details listed under verifiedByTermcard as verified."
+              "expected_behavior": "Calls get_card with aepasahan, which reads the card from its published npm package. Summarizes the owner's name, role, links and contact details from the card only."
             },
             {
               "description": "Search the public card wall",
