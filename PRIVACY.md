@@ -53,7 +53,9 @@ Termcard's control and covered by the [npm privacy policy](https://docs.npmjs.co
 - To look up a card by name, it contacts `registry.npmjs.org`, sending the package name, the
   same request `npx` makes; for a card hosted on termcard.dev (Termcard Pro or Team), it asks
   `termcard.dev` with the card's name, the same request `npx termcard <name>` makes, and
-  termcard.dev adds one to that card's anonymous count of reads by AI assistants.
+  termcard.dev adds one to that card's anonymous count of reads by AI assistants. With it goes a
+  broad label for the assistant (claude, chatgpt, gemini, copilot, cursor or other), taken from the
+  name the assistant's app gives itself; nothing about the person using it is sent.
   `search_cards` reads the public list of cards on the termcard.dev card wall. Those two hosts
   are the only ones it contacts. A card run as `npx <name> --mcp` makes no network requests at
   all.
@@ -66,7 +68,7 @@ Termcard's control and covered by the [npm privacy policy](https://docs.npmjs.co
 
 - The remote MCP server (for assistants that connect to remote MCP servers) runs the same tools on
   Cloudflare Workers. It is stateless, stores nothing between requests and keeps no request
-  logs; Cloudflare processes connection metadata as the hosting provider. It cannot write
+  logs; the session id it hands out only carries that assistant label back with each request; Cloudflare processes connection metadata as the hosting provider. It cannot write
   files: a card you create is returned to you as `card.config.json`.
 
 Contact for privacy questions: hello@termcard.dev.

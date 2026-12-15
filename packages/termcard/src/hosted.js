@@ -27,11 +27,13 @@ export async function fetchHostedCard(name, fetchImpl = globalThis.fetch) {
  * The hosted card and what termcard.dev verified about it: { config, verified }. `verified` lists the
  * details Termcard checked belong to the card's owner ({ email?, domain?, github?, npm? }).
  */
-export async function fetchHostedCardData(name, fetchImpl = globalThis.fetch, { via, follow = true } = {}) {
+export async function fetchHostedCardData(name, fetchImpl = globalThis.fetch, { via, client, follow = true } = {}) {
   let res;
   try {
-    // `via` tells the owner's statistics where the open came from (an AI assistant, through MCP); nothing else is sent.
-    res = await fetchImpl(`${HOSTED_SITE}/api/pro/cards/${name}${via ? `?via=${via}` : ''}`, { headers: { accept: 'application/json', 'user-agent': 'termcard-cli' }, signal: AbortSignal.timeout(10000) });
+    // `via` tells the owner's statistics where the open came from (an AI assistant, through MCP) and
+    // `client` which assistant, as a broad label ("claude"); nothing else is sent.
+    const query = new URLSearchParams({ ...(via && { via }), ...(via && client && { client }) }).toString();
+    res = await fetchImpl(`${HOSTED_SITE}/api/pro/cards/${name}${query ? `?${query}` : ''}`, { headers: { accept: 'application/json', 'user-agent': 'termcard-cli' }, signal: AbortSignal.timeout(10000) });
   } catch {
     throw new HostedCardError(`Could not reach termcard.dev to open ${name}. Check your connection and try again.`);
   }
@@ -39,7 +41,7 @@ export async function fetchHostedCardData(name, fetchImpl = globalThis.fetch, { 
     // A card renamed in the last 30 days: termcard.dev names its new name; follow it once.
     const moved = await res.json().catch(() => ({}));
     if (follow && typeof moved.movedTo === 'string' && HOSTED_NAME.test(moved.movedTo) && moved.movedTo !== name) {
-      const data = await fetchHostedCardData(moved.movedTo, fetchImpl, { via, follow: false });
+      const data = await fetchHostedCardData(moved.movedTo, fetchImpl, { via, client, follow: false });
       return { ...data, movedFrom: name, handle: moved.movedTo };
     }
     throw new HostedCardError(`There is no card called "${name}" on termcard.dev.\nLooking for a card on npm? Run: npx ${name}`);

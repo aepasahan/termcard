@@ -6,6 +6,12 @@ until the next major version.
 
 ## Unreleased
 
+### MCP server
+- **Which assistant read a card:** reads of a termcard.dev-hosted card now tell termcard.dev which
+  assistant made them, as a broad label (claude, chatgpt, gemini, copilot, cursor, other) taken
+  from the client's self-reported name at `initialize`. The remote server carries it in the
+  `Mcp-Session-Id` it hands out and stays stateless. Nothing about the person is sent.
+
 ### Plugins and extensions
 - OpenAI plugin listing (resubmission after a guideline 1.1a review): the short and long
   descriptions, capabilities, example prompts and review test cases now lead with what the

@@ -7,6 +7,7 @@
  */
 
 import readline from 'node:readline';
+import { assistantOf } from './client.js';
 
 export const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -44,11 +45,11 @@ export function createServer({ name, title, version, icons, websiteUrl, instruct
         annotations: { title, readOnlyHint: true, openWorldHint: false, destructiveHint: false, ...annotations },
       })),
     }),
-    'tools/call': async ({ name: toolName, arguments: args = {} } = {}) => {
+    'tools/call': async ({ name: toolName, arguments: args = {} } = {}, context = {}) => {
       const tool = toolMap.get(toolName);
       if (!tool) throw Object.assign(new Error(`Unknown tool: ${toolName}`), { code: INVALID_PARAMS });
       try {
-        const result = await tool.run(args);
+        const result = await tool.run(args, context);
         return {
           content: [{ type: 'text', text: typeof result === 'string' ? result : JSON.stringify(result, null, 2) }],
           ...(typeof result === 'object' && { structuredContent: result }),
@@ -68,8 +69,11 @@ export function createServer({ name, title, version, icons, websiteUrl, instruct
     },
   };
 
-  /** Handles one parsed message; returns the response object, or null for notifications. */
-  async function handle(message) {
+  /**
+   * Handles one parsed message; returns the response object, or null for notifications.
+   * `context.client` is the calling assistant's label (see client.js), passed on to tools.
+   */
+  async function handle(message, context = {}) {
     if (!message || message.jsonrpc !== '2.0' || typeof message.method !== 'string') {
       return { jsonrpc: '2.0', id: message?.id ?? null, error: { code: INVALID_REQUEST, message: 'Invalid request' } };
     }
@@ -78,7 +82,7 @@ export function createServer({ name, title, version, icons, websiteUrl, instruct
     if (isNotification) return null; // e.g. notifications/initialized, notifications/cancelled
     if (!handler) return { jsonrpc: '2.0', id: message.id, error: { code: METHOD_NOT_FOUND, message: `Method not found: ${message.method}` } };
     try {
-      return { jsonrpc: '2.0', id: message.id, result: await handler(message.params) };
+      return { jsonrpc: '2.0', id: message.id, result: await handler(message.params, context) };
     } catch (error) {
       return { jsonrpc: '2.0', id: message.id, error: { code: error.code ?? INTERNAL_ERROR, message: error.message } };
     }
@@ -89,6 +93,8 @@ export function createServer({ name, title, version, icons, websiteUrl, instruct
     const lines = readline.createInterface({ input, crlfDelay: Infinity });
     const pending = new Set();
     const send = (response) => response && output.write(`${JSON.stringify(response)}\n`);
+    // One client per stdio connection: the one that introduced itself in `initialize`.
+    let client = null;
 
     lines.on('line', (line) => {
       if (!line.trim()) return;
@@ -98,7 +104,8 @@ export function createServer({ name, title, version, icons, websiteUrl, instruct
       } catch {
         return send({ jsonrpc: '2.0', id: null, error: { code: PARSE_ERROR, message: 'Parse error' } });
       }
-      const task = handle(message).then(send);
+      if (message?.method === 'initialize') client = assistantOf(message.params?.clientInfo?.name);
+      const task = handle(message, { client }).then(send);
       pending.add(task);
       task.finally(() => pending.delete(task));
     });
