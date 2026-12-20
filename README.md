@@ -19,8 +19,6 @@ Created by [Ahmet Erkan Paşahan](https://github.com/aepasahan) · [termcard.dev
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](packages/termcard/package.json)
 [![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)](#requirements)
 
-<a href="https://www.producthunt.com/products/termcard?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-termcard"><img alt="Termcard - Your business card as a command, readable by AI agents | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1332396&amp;theme=dark&amp;t=1796151716867"></a>
-
 <img src="docs/demo.gif" width="720" alt="Animated demo: npx aepasahan opens a business card in the terminal, the menu shows a small QR code, and a phone scans it and saves the contact">
 
 </div>
