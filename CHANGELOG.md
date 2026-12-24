@@ -13,6 +13,9 @@ until the next major version.
   `Mcp-Session-Id` it hands out and stays stateless. Nothing about the person is sent.
 
 ### Plugins and extensions
+- Claude plugin: the skill and README no longer contain commands that run or publish npm
+  packages, or a link to instructions outside the plugin, and the skill says never to run a
+  card. The README now also names the assistant label sent with reads of hosted cards.
 - OpenAI plugin listing (resubmission after a guideline 1.1a review): the short and long
   descriptions, capabilities, example prompts and review test cases now lead with what the
   plugin reads live: cards from npm with Termcard's verified details, the card wall search,
