@@ -2,12 +2,12 @@
 
 Create your own terminal business card in a conversation, and look up anyone else's.
 
-[Termcard](https://github.com/aepasahan/termcard) cards are small npm packages that show an
-interactive business card in the terminal — `npx yourname`. This plugin brings them to Claude:
+[Termcard](https://github.com/aepasahan/termcard) cards are interactive business cards for the
+terminal. This plugin brings them to Claude:
 
 - **Create your card by chatting.** Claude asks for your details, previews the card, suggests
   a theme and icons, checks that your name is free on npm and hands you a ready
-  `card.config.json` with the two commands to publish it.
+  `card.config.json`. Whether and when to publish it is up to you.
 - **Look people up.** Ask *"Who is aepasahan and how can I reach him?"* and Claude reads that
   person's card — first-hand information, in your language. Cards hosted on termcard.dev
   (`jane`, or a colleague's `acme/ali`) work too.
@@ -40,16 +40,16 @@ install. The plugin declares this one server (in `.mcp.json`) and nothing else.
 
 - It connects to Termcard's MCP server at `https://mcp.termcard.dev/mcp`, hosted on Cloudflare Workers. The
   server's source is the open-source [`termcard`](https://github.com/aepasahan/termcard) package.
-- The server contacts only two hosts, and only with names, never with anything about you:
+- The server contacts only two hosts, and never sends them anything about you:
   - `registry.npmjs.org`, to read a card published on npm or to check whether a name is free,
-    sending the package name (the same request `npx` makes). Downloaded cards are verified against
+    sending only the package name. Cards are read as data, never run, and are verified against
     npm's integrity hash.
-  - `termcard.dev`, to read a card hosted there (sending the card's name, the same request
-    `npx termcard <name>` makes) and, for `search_cards`, to read the public list of cards on the
-    card wall. termcard.dev adds one to the card's anonymous count of reads by AI assistants,
-    which its owner sees as a number; nothing identifies you or your conversation.
-- It writes nothing to your computer: a card you create is handed to you as `card.config.json`
-  with the commands to publish it. Nothing is ever published or sent on your behalf.
+  - `termcard.dev`, to read a card hosted there (sending the card's name and a broad label for
+    the assistant app: claude, chatgpt, gemini, copilot, cursor or other) and, for `search_cards`,
+    to read the public list of cards on the card wall. termcard.dev adds one to the card's anonymous count of reads by AI assistants,
+    which its owner sees as numbers; nothing identifies you or your conversation.
+- It runs no commands, installs no packages and writes nothing to your computer: a card you create
+  is handed to you as `card.config.json`. Nothing is ever published or sent on your behalf.
 
 ## Privacy Policy
 
@@ -58,7 +58,8 @@ install. The plugin declares this one server (in `.mcp.json`) and nothing else.
   the card during the request. The server is stateless and stores nothing.
 - **Third-party sharing:** requests are processed by Cloudflare as the hosting provider. Package
   names you look up or check are sent to the npm registry (`registry.npmjs.org`); names of cards
-  hosted on termcard.dev are sent to termcard.dev. Nothing else is shared with anyone.
+  hosted on termcard.dev, with the assistant label described above, are sent to termcard.dev.
+  Nothing else is shared with anyone.
 - **Data retention:** the MCP server keeps no request logs and no stored data; looked-up cards are
   cached in memory for a short time and then discarded. termcard.dev keeps only the per-card
   count described above.
